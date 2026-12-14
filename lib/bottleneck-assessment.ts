@@ -50,7 +50,14 @@ export interface AssessmentRecommendation {
   firstStepToday: string;
   privacyNote?: string;
   communityNextStep: string;
+  ctaLabel: string;
+  ctaHref: string;
 }
+
+export const ASSESSMENT_RESULT_CTA = {
+  label: 'See what is inside',
+  href: '#membership',
+} as const;
 
 export interface AssessmentFlowState {
   problemId: AssessmentProblemId | null;
@@ -542,5 +549,7 @@ export function buildAssessmentRecommendation(
     firstStepToday: playbook.firstStepByMaturity[input.maturityId],
     ...(playbook.privacyNote ? { privacyNote: playbook.privacyNote } : {}),
     communityNextStep: playbook.communityPrompt,
+    ctaLabel: ASSESSMENT_RESULT_CTA.label,
+    ctaHref: ASSESSMENT_RESULT_CTA.href,
   };
 }

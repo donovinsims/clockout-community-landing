@@ -201,7 +201,7 @@ export function FaqAccordion({
       id={item.id}
       data-expanded="false"
       onToggle={(event) => handleNativeToggle(event, item.id)}
-      className="faq-item scroll-mt-24 border-b border-[var(--border-subtle)]"
+      className="faq-item scroll-mt-24 scroll-mb-24 border-b border-[var(--border-subtle)] md:scroll-mb-8"
     >
       <summary
         onClick={(event) => handleSummaryClick(event, item.id)}
@@ -236,7 +236,7 @@ export function FaqAccordion({
 
       {additionalItems.length > 0 && (
         <details ref={moreGroupRef} className="faq-more-group">
-          <summary className="faq-more-summary mt-4 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2 text-[0.875rem] font-semibold whitespace-nowrap shrink-0 text-[var(--text-primary)] hover:border-[var(--border-active)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]">
+          <summary className="faq-more-summary mt-4 inline-flex min-h-[44px] scroll-mb-24 cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2 text-[0.875rem] font-semibold whitespace-nowrap shrink-0 text-[var(--text-primary)] hover:border-[var(--border-active)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] md:scroll-mb-8">
             <span className="faq-more-text">{showMoreLabel}</span>
             <span className="faq-less-text">{showLessLabel}</span>
             <ChevronDown

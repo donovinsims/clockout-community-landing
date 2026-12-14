@@ -182,6 +182,18 @@ test('membership artifacts carry explicit illustrative labels and honest Whop ha
     MEMBERSHIP_COPY.steps[0].title.includes('Clockout Local Business Owners'),
     'Whop onboarding must prepare visitors for the official Whop listing name'
   );
+  assert.ok(
+    /building this in the open/i.test(MEMBERSHIP_COPY.foundingNote) &&
+      /early members/i.test(MEMBERSHIP_COPY.foundingNote),
+    'Membership section should include honest founding-stage disclosure'
+  );
+  assert.equal(
+    /founding spots|limited spots|\b\d+\s+members\b/i.test(
+      MEMBERSHIP_COPY.foundingNote
+    ),
+    false,
+    'Founding-stage note must not invent member counts or scarcity framing'
+  );
 });
 
 test('audited unsupported or adversarial marketing claims (Claims A-E) remain absent', () => {
@@ -265,4 +277,19 @@ test('audience fit, CTAs, and 10 stable-ID FAQs preserve conversion and honesty 
   for (const id of faqIds) {
     assert.ok(/^faq-[a-z0-9-]+$/.test(id), `Invalid FAQ anchor id "${id}"`);
   }
+
+  const freeCatchFaq = FAQ_COPY.items.find(
+    (item) => item.id === 'faq-free-catch'
+  );
+  assert.ok(freeCatchFaq, 'Expected faq-free-catch item');
+  assert.equal(
+    /businesses hire us when/i.test(freeCatchFaq.answer),
+    false,
+    'faq-free-catch should offer consulting without implying an active client roster'
+  );
+  assert.ok(
+    /can hire Clockout/i.test(freeCatchFaq.answer) &&
+      freeCatchFaq.answer.includes('Hiring Clockout is never required.'),
+    'faq-free-catch should keep consulting optional and preserve "Hiring Clockout is never required."'
+  );
 });

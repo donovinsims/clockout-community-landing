@@ -7,7 +7,7 @@ export function FaqSection() {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="scroll-mt-8 border-t border-[var(--border-subtle)] bg-[var(--surface-subtle)] py-14 sm:py-18 md:scroll-mt-20 lg:py-22"
+      className="scroll-mt-8 border-t border-[var(--border-subtle)] bg-[var(--surface-subtle)] pt-14 pb-24 sm:pt-18 sm:pb-24 md:scroll-mt-20 md:py-18 lg:py-22"
     >
       <SectionContainer>
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">

@@ -32,6 +32,9 @@ export function MembershipValueSection() {
           <p className="mt-3 text-[0.96875rem] leading-[1.6] text-[var(--text-secondary)] text-pretty sm:text-[1.03125rem]">
             {MEMBERSHIP_COPY.intro}
           </p>
+          <p className="mt-2.5 text-[0.90625rem] font-medium leading-[1.58] text-[var(--text-primary)] text-pretty">
+            {MEMBERSHIP_COPY.foundingNote}
+          </p>
         </EditorialReveal>
 
         {/* Asymmetric tangible educational artifacts: 1 featured checklist + 2 supporting representations */}

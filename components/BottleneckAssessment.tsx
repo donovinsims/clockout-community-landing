@@ -49,6 +49,7 @@ export function BottleneckAssessment({
   onReset,
 }: BottleneckAssessmentProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const cardRef = useRef<HTMLDivElement | null>(null);
   const stageHeadingRef = useRef<HTMLDivElement | null>(null);
   const previousFocusSeqRef = useRef<number>(0);
 
@@ -61,31 +62,73 @@ export function BottleneckAssessment({
     }
     previousFocusSeqRef.current = focusRequest.seq;
 
-    // Focus with preventScroll first so subsequent scrollIntoView is never interrupted
+    // Focus with preventScroll first so subsequent scroll alignment is never interrupted
     stageHeadingRef.current?.focus({ preventScroll: true });
 
     const reducedMotion =
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isMobile = window.innerWidth < 768;
+    const topClearance = isMobile ? 16 : 84;
 
-    if (focusRequest.scrollToSection && sectionRef.current) {
-      sectionRef.current.scrollIntoView({
-        behavior: reducedMotion ? 'auto' : 'smooth',
-        block: 'start',
-      });
-      return;
-    }
-
-    // If an internal transition (e.g. collapsing result to Step 1) left the question above the sticky header, align gently
-    const stageEl = stageHeadingRef.current;
-    if (stageEl) {
-      const rect = stageEl.getBoundingClientRect();
-      const topClearance = window.innerWidth >= 768 ? 84 : 16;
-      if (rect.top < topClearance) {
-        sectionRef.current?.scrollIntoView({
+    if (focusRequest.scrollToSection) {
+      if (isMobile && cardRef.current) {
+        const cardRect = cardRef.current.getBoundingClientRect();
+        window.scrollBy({
+          top: cardRect.top - topClearance,
+          behavior: reducedMotion ? 'auto' : 'smooth',
+        });
+        return;
+      }
+      if (sectionRef.current) {
+        sectionRef.current.scrollIntoView({
           behavior: reducedMotion ? 'auto' : 'smooth',
           block: 'start',
         });
+        return;
+      }
+    }
+
+    const stageEl = stageHeadingRef.current;
+    const cardEl = cardRef.current;
+    if (stageEl) {
+      const stageRect = stageEl.getBoundingClientRect();
+      if (stageRect.top < topClearance) {
+        if (isMobile && cardEl) {
+          const cardRect = cardEl.getBoundingClientRect();
+          window.scrollBy({
+            top: cardRect.top - topClearance,
+            behavior: reducedMotion ? 'auto' : 'smooth',
+          });
+        } else {
+          sectionRef.current?.scrollIntoView({
+            behavior: reducedMotion ? 'auto' : 'smooth',
+            block: 'start',
+          });
+        }
+        return;
+      }
+    }
+
+    // On mobile, ensure interactive controls (choices + Back button) at the bottom of the card
+    // sit clear above the fixed bottom StickyMobileCta without scrolling the top of the card offscreen.
+    if (isMobile && cardEl) {
+      const stickyBar = document.querySelector<HTMLElement>('.sticky-cta-bar');
+      const stickyAllowance = (stickyBar?.offsetHeight ?? 72) + 16;
+      const usableBottom = window.innerHeight - stickyAllowance;
+      const cardRect = cardEl.getBoundingClientRect();
+
+      if (cardRect.bottom > usableBottom && cardRect.top > topClearance) {
+        const delta = Math.min(
+          cardRect.bottom - usableBottom,
+          cardRect.top - topClearance
+        );
+        if (delta > 0) {
+          window.scrollBy({
+            top: delta,
+            behavior: reducedMotion ? 'auto' : 'smooth',
+          });
+        }
       }
     }
   }, [focusRequest]);
@@ -114,7 +157,7 @@ export function BottleneckAssessment({
       ref={sectionRef}
       id="inside"
       aria-labelledby="assessment-heading"
-      className="scroll-mt-8 bg-[var(--surface-page)] py-14 sm:py-18 md:scroll-mt-20 lg:py-22"
+      className="scroll-mt-8 bg-[var(--surface-page)] pt-14 pb-24 sm:pt-18 sm:pb-24 md:scroll-mt-20 md:py-18 lg:py-22"
     >
       <SectionContainer>
         <EditorialReveal className="max-w-[680px]">
@@ -129,7 +172,10 @@ export function BottleneckAssessment({
           </p>
         </EditorialReveal>
 
-        <div className="mt-8 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-subtle)] p-5 sm:mt-10 sm:p-7 lg:p-8">
+        <div
+          ref={cardRef}
+          className="mt-8 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-subtle)] p-5 sm:mt-10 sm:p-7 lg:p-8"
+        >
           {/* No-JavaScript fallback placed prominently at top of utility when scripting is disabled */}
           <noscript>
             <div className="mb-6 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 sm:p-5">
@@ -236,7 +282,7 @@ export function BottleneckAssessment({
                 <button
                   type="button"
                   onClick={onReset}
-                  className="link-press-subtle inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-md px-2 text-[0.8125rem] font-medium whitespace-nowrap shrink-0 text-[var(--text-secondary)] underline decoration-[var(--border-default)] underline-offset-4 hover:text-[var(--text-primary)]"
+                  className="link-press-subtle inline-flex min-h-[36px] scroll-mb-24 cursor-pointer items-center gap-1.5 rounded-md px-2 text-[0.8125rem] font-medium whitespace-nowrap shrink-0 text-[var(--text-secondary)] underline decoration-[var(--border-default)] underline-offset-4 hover:text-[var(--text-primary)] md:scroll-mb-8"
                 >
                   <RotateCcw
                     size={13}
@@ -257,7 +303,7 @@ export function BottleneckAssessment({
             className="mt-5 focus:outline-none sm:mt-6"
           >
             {activeStage === 1 && (
-              <fieldset>
+              <fieldset key="stage-1">
                 <legend className="font-display text-[1.25rem] font-medium leading-[1.22] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[1.4375rem]">
                   {ASSESSMENT_COPY.step1Legend}
                 </legend>
@@ -272,7 +318,7 @@ export function BottleneckAssessment({
                         aria-pressed={isSelected}
                         data-selected={isSelected ? 'true' : 'false'}
                         onClick={() => onSelectProblem(option.id)}
-                        className="assessment-choice flex min-h-[68px] cursor-pointer flex-col justify-between rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 text-left"
+                        className="assessment-choice flex min-h-[68px] scroll-mb-24 cursor-pointer flex-col justify-between rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 text-left md:scroll-mb-8"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <span className="text-[0.9375rem] font-semibold leading-snug text-[var(--text-primary)]">
@@ -301,7 +347,7 @@ export function BottleneckAssessment({
             )}
 
             {activeStage === 2 && (
-              <fieldset>
+              <fieldset key="stage-2">
                 <legend className="font-display text-[1.25rem] font-medium leading-[1.22] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[1.4375rem]">
                   {ASSESSMENT_COPY.step2Legend}
                 </legend>
@@ -324,7 +370,7 @@ export function BottleneckAssessment({
                         aria-pressed={isSelected}
                         data-selected={isSelected ? 'true' : 'false'}
                         onClick={() => onSelectFrequency(option.id)}
-                        className="assessment-choice flex min-h-[72px] cursor-pointer flex-col justify-between rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 text-left"
+                        className="assessment-choice flex min-h-[72px] scroll-mb-24 cursor-pointer flex-col justify-between rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 text-left md:scroll-mb-8"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <span className="text-[0.96875rem] font-semibold leading-snug text-[var(--text-primary)]">
@@ -351,7 +397,7 @@ export function BottleneckAssessment({
                   <button
                     type="button"
                     onClick={onBack}
-                    className="link-press-subtle inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-md text-[0.875rem] font-medium whitespace-nowrap shrink-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    className="link-press-subtle inline-flex min-h-[40px] scroll-mb-24 cursor-pointer items-center gap-1.5 rounded-md text-[0.875rem] font-medium whitespace-nowrap shrink-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)] md:scroll-mb-8"
                   >
                     <ArrowLeft size={15} strokeWidth={2} aria-hidden="true" />
                     <span>{ASSESSMENT_COPY.backLabel}</span>
@@ -361,7 +407,7 @@ export function BottleneckAssessment({
             )}
 
             {activeStage === 3 && (
-              <fieldset>
+              <fieldset key="stage-3">
                 <legend className="font-display text-[1.25rem] font-medium leading-[1.22] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[1.4375rem]">
                   {ASSESSMENT_COPY.step3Legend}
                 </legend>
@@ -384,7 +430,7 @@ export function BottleneckAssessment({
                         aria-pressed={isSelected}
                         data-selected={isSelected ? 'true' : 'false'}
                         onClick={() => onSelectMaturity(option.id)}
-                        className="assessment-choice flex min-h-[82px] cursor-pointer flex-col justify-between rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 text-left"
+                        className="assessment-choice flex min-h-[82px] scroll-mb-24 cursor-pointer flex-col justify-between rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 text-left md:scroll-mb-8"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <span className="text-[0.96875rem] font-semibold leading-snug text-[var(--text-primary)]">
@@ -411,7 +457,7 @@ export function BottleneckAssessment({
                   <button
                     type="button"
                     onClick={onBack}
-                    className="link-press-subtle inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-md text-[0.875rem] font-medium whitespace-nowrap shrink-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    className="link-press-subtle inline-flex min-h-[40px] scroll-mb-24 cursor-pointer items-center gap-1.5 rounded-md text-[0.875rem] font-medium whitespace-nowrap shrink-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)] md:scroll-mb-8"
                   >
                     <ArrowLeft size={15} strokeWidth={2} aria-hidden="true" />
                     <span>{ASSESSMENT_COPY.backLabel}</span>
@@ -421,7 +467,7 @@ export function BottleneckAssessment({
             )}
 
             {activeStage === 'result' && recommendation && (
-              <div role="status" aria-live="polite" className="pt-1">
+              <div key="stage-result" role="status" aria-live="polite" className="pt-1">
                 <div className="flex flex-col gap-2 border-b border-[var(--border-subtle)] pb-4 sm:flex-row sm:items-baseline sm:justify-between">
                   <div>
                     <p className="text-[0.78125rem] font-semibold text-[var(--action-primary)]">
@@ -491,17 +537,17 @@ export function BottleneckAssessment({
                     <button
                       type="button"
                       onClick={onBack}
-                      className="link-press-subtle inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-md text-[0.84375rem] font-medium whitespace-nowrap shrink-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      className="link-press-subtle inline-flex min-h-[40px] scroll-mb-24 cursor-pointer items-center gap-1.5 rounded-md text-[0.84375rem] font-medium whitespace-nowrap shrink-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)] md:scroll-mb-8"
                     >
                       <ArrowLeft size={14} strokeWidth={2} aria-hidden="true" />
                       <span>{ASSESSMENT_COPY.backLabel}</span>
                     </button>
 
                     <a
-                      href="#membership"
-                      className="group cta-tactile inline-flex min-h-[40px] items-center gap-1.5 rounded-sm text-[0.875rem] font-semibold whitespace-nowrap shrink-0 text-[var(--action-primary)] underline decoration-[var(--border-active)] underline-offset-4 hover:decoration-[var(--action-primary)]"
+                      href={recommendation.ctaHref}
+                      className="group cta-tactile inline-flex min-h-[40px] scroll-mb-24 items-center gap-1.5 rounded-sm text-[0.875rem] font-semibold whitespace-nowrap shrink-0 text-[var(--action-primary)] underline decoration-[var(--border-active)] underline-offset-4 hover:decoration-[var(--action-primary)] md:scroll-mb-8"
                     >
-                      <span>See what is inside</span>
+                      <span>{recommendation.ctaLabel}</span>
                       <ArrowRight
                         size={14}
                         strokeWidth={2}

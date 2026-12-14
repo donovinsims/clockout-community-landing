@@ -215,6 +215,8 @@ export const MEMBERSHIP_COPY = {
   heading: 'Practical AI guidance you can put to work.',
   intro:
     'Examples help once. Joining Clockout Local Business Owners gives you a place to ask about your own workflow, reuse prompts and checklists, and compare what holds up locally.',
+  foundingNote:
+    "We're building this in the open. Early members help set the tone and tell us which workflows to build first.",
   checklistArtifact: {
     typeLabel: 'Process checklist',
     badge: 'Illustrative example',
@@ -308,25 +310,26 @@ export const FOUNDER_COPY = {
 
 export const AUDIENCE_COPY = {
   heading: 'Built for independent Stateline operators.',
-  intro: 'Focused on everyday operations across trades, shops, clinics, and local offices.',
+  intro:
+    'For contractors, trades, auto shops, property managers, clinics, and local offices.',
   fitHeading: "You'll fit right in if:",
   fitCriteria: [
-    'You own or help run an established local or service business in the Stateline area.',
-    'Your week includes calls, quotes, scheduling, team handoffs, or evening paperwork.',
-    'You want plain-English AI workflows you can apply without a technical background.',
-    'You value practical discussion governed by a clear no-solicitation house rule.',
+    'You own or help run an established local or service business.',
+    'Your week includes calls, quotes, scheduling, handoffs, or evening admin.',
+    'You want plain-English workflows without a technical background.',
+    'You want practical peer answers at your own pace.',
   ],
   notFitHeading: 'Probably not a fit if:',
   notFitCriteria: [
-    'You join business groups to pitch marketing, SEO, or agency services in DMs.',
-    'You are chasing "make money with AI" side hustles instead of running a business.',
-    'You want a one-click software shortcut without tightening daily processes.',
+    'You join groups to pitch marketing, SEO, or agency services.',
+    'You want "make money with AI" side hustles, not business operations.',
+    'You expect software shortcuts without fixing the underlying routine.',
   ],
   localTowns:
-    'Welcoming contractors, trades, auto shops, property managers, clinics, and local offices across Roscoe, Rockford, Rockton, Loves Park, Machesney Park, South Beloit, Beloit, and Winnebago County.',
+    'Serving Roscoe, Rockford, Rockton, Loves Park, Machesney Park, South Beloit, Beloit, and Winnebago County.',
   standardsHeading: 'Posted house rule: no solicitation',
   standardsBody:
-    'Our posted rule prohibits unsolicited pitches, cold DMs, and lead scraping, and keeps private customer or financial records out of posts. Report violations to the host.',
+    'Unsolicited pitches, cold DMs, lead scraping, and private customer or financial records are prohibited. Report violations to the host.',
 } as const;
 
 export const FAQ_COPY = {
@@ -339,7 +342,7 @@ export const FAQ_COPY = {
       id: 'faq-free-catch',
       question: "What's the catch? Why is Clockout Community free?",
       answer:
-        "Free membership is $0 with no trial timer. I run Clockout in Roscoe, Illinois, where businesses hire us when they want hands-on operations consulting or custom implementation. Hosting an educational AI community is how we share practical fundamentals across the Stateline. You're welcome to use the free guidance on your own. Hiring Clockout is never required.",
+        "Free membership is $0 with no trial timer. I run Clockout in Roscoe, Illinois, and businesses that want hands-on help can hire Clockout directly for operations consulting or custom implementation. Hosting an educational AI community is how we share practical fundamentals across the Stateline. You're welcome to use the free guidance on your own. Hiring Clockout is never required.",
     },
     {
       id: 'faq-business-fit',

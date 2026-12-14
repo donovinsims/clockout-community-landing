@@ -4,6 +4,7 @@ import {
   ASSESSMENT_FREQUENCIES,
   ASSESSMENT_MATURITIES,
   ASSESSMENT_PROBLEMS,
+  ASSESSMENT_RESULT_CTA,
   INITIAL_ASSESSMENT_FLOW_STATE,
   TOPIC_TO_PROBLEM_MAP,
   buildAssessmentRecommendation,
@@ -233,4 +234,83 @@ test('transitionAssessmentState preserves valid independent answers during frequ
       .activeStage,
     1
   );
+});
+
+test('Back from result restores the exact selected maturity, frequency, and problem on every step (never drifting ad_hoc to inconsistent)', () => {
+  for (const problem of ASSESSMENT_PROBLEMS) {
+    for (const freq of ASSESSMENT_FREQUENCIES) {
+      for (const mat of ASSESSMENT_MATURITIES) {
+        let state = transitionAssessmentState(INITIAL_ASSESSMENT_FLOW_STATE, {
+          type: 'select_problem',
+          problemId: problem.id,
+        });
+        state = transitionAssessmentState(state, {
+          type: 'select_frequency',
+          frequencyId: freq.id,
+        });
+        state = transitionAssessmentState(state, {
+          type: 'select_maturity',
+          maturityId: mat.id,
+        });
+        assert.equal(state.activeStage, 'result');
+        assert.equal(state.maturityId, mat.id);
+
+        // Back to Step 3 restores exact maturityId (e.g. 'ad_hoc' -> 'No set routine', never 'inconsistent')
+        const step3State = transitionAssessmentState(state, { type: 'back' });
+        assert.deepEqual(step3State, {
+          problemId: problem.id,
+          frequencyId: freq.id,
+          maturityId: mat.id,
+          activeStage: 3,
+        });
+
+        // Back to Step 2 restores exact frequencyId
+        const step2State = transitionAssessmentState(step3State, {
+          type: 'back',
+        });
+        assert.deepEqual(step2State, {
+          problemId: problem.id,
+          frequencyId: freq.id,
+          maturityId: mat.id,
+          activeStage: 2,
+        });
+
+        // Back to Step 1 restores exact problemId
+        const step1State = transitionAssessmentState(step2State, {
+          type: 'back',
+        });
+        assert.deepEqual(step1State, {
+          problemId: problem.id,
+          frequencyId: freq.id,
+          maturityId: mat.id,
+          activeStage: 1,
+        });
+      }
+    }
+  }
+});
+
+test('buildAssessmentRecommendation produces deterministic output and identical result CTA across repeated runs', () => {
+  for (const problem of ASSESSMENT_PROBLEMS) {
+    for (const freq of ASSESSMENT_FREQUENCIES) {
+      for (const mat of ASSESSMENT_MATURITIES) {
+        const firstRun = buildAssessmentRecommendation({
+          problemId: problem.id,
+          frequencyId: freq.id,
+          maturityId: mat.id,
+        });
+        const secondRun = buildAssessmentRecommendation({
+          problemId: problem.id,
+          frequencyId: freq.id,
+          maturityId: mat.id,
+        });
+
+        assert.deepEqual(firstRun, secondRun);
+        assert.equal(firstRun.ctaLabel, ASSESSMENT_RESULT_CTA.label);
+        assert.equal(firstRun.ctaHref, ASSESSMENT_RESULT_CTA.href);
+        assert.equal(firstRun.ctaLabel, 'See what is inside');
+        assert.equal(firstRun.ctaHref, '#membership');
+      }
+    }
+  }
 });

@@ -73,10 +73,33 @@ export function StickyMobileCta() {
       rafId = window.requestAnimationFrame(evaluate);
     };
 
+    const keepFocusedControlAboveBar = (event: FocusEvent) => {
+      if (window.innerWidth >= 768) return;
+      const bar = barRef.current;
+      if (!bar || bar.dataset.visible !== 'true') return;
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || bar.contains(target)) return;
+
+      const targetRect = target.getBoundingClientRect();
+      const barRect = bar.getBoundingClientRect();
+      const usableBottom = Math.min(window.innerHeight, barRect.top) - 12;
+
+      if (targetRect.bottom > usableBottom && targetRect.top > 16) {
+        const delta = Math.min(
+          targetRect.bottom - usableBottom,
+          targetRect.top - 16
+        );
+        if (delta > 0) {
+          window.scrollBy({ top: delta, behavior: 'auto' });
+        }
+      }
+    };
+
     evaluate();
     window.addEventListener('scroll', scheduleEvaluate, { passive: true });
     window.addEventListener('resize', scheduleEvaluate, { passive: true });
     document.addEventListener('toggle', scheduleEvaluate, true);
+    document.addEventListener('focusin', keepFocusedControlAboveBar);
 
     let resizeObserver: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
@@ -91,6 +114,7 @@ export function StickyMobileCta() {
       window.removeEventListener('scroll', scheduleEvaluate);
       window.removeEventListener('resize', scheduleEvaluate);
       document.removeEventListener('toggle', scheduleEvaluate, true);
+      document.removeEventListener('focusin', keepFocusedControlAboveBar);
       resizeObserver?.disconnect();
     };
   }, []);
@@ -101,7 +125,7 @@ export function StickyMobileCta() {
       aria-hidden={!isVisible}
       inert={!isVisible ? true : undefined}
       data-visible={isVisible ? 'true' : 'false'}
-      className="sticky-cta-bar fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-default)] bg-[var(--surface-page)]/96 px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] backdrop-blur-sm md:hidden"
+      className="sticky-cta-bar fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-default)] bg-[var(--surface-page)] px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] md:hidden"
     >
       <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-3">
         <div className="min-w-0">
