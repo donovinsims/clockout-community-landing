@@ -1,225 +1,88 @@
-# AI for Stateline Business Owners (`clockout-community-landing`)
+# AI for Stateline Business Owners
 
-Official marketing landing page for **Clockout Local Business Owners** (public-facing identity: **AI for Stateline Business Owners**) — a free online community hosted by [Clockout](https://clockout.us/) and founder Donovin Sims for small and midsized business owners across Roscoe, Rockford, Rockton, Loves Park, Machesney Park, Beloit, South Beloit, Janesville, and the greater Stateline area.
+Official single-page marketing site for **Clockout Local Business Owners**, a free online community by Clockout and founder Donovin Sims in Roscoe, Illinois. Its purpose is practical AI education and implementation for independent local business owners; networking is secondary. The conversion goal is joining the free community on Whop.
 
----
+| Resource | Location |
+|---|---|
+| Temporary AI Studio preview (owner-supplied) | https://clockout-community.ai.studio |
+| Parent business | https://clockout.us |
+| Free membership | https://whop.com/clockout-59ae/clockout-local-business-owners-10 |
+| Proposed permanent URL (not approved) | https://clockout.us/community |
 
-## Project Purpose
+**AI agents:** Start with [AGENTS.md](AGENTS.md), then load only task-relevant documents and skills. See [deployment status](.agents/DEPLOYMENT.md) before making claims about the live preview.
 
-This website introduces busy, nontechnical local business owners to practical ways AI can save time, speed up customer response and follow-up, reduce repetitive administrative work, and improve everyday operations — without hype, coding requirements, or unsolicited sales pitches.
+## Stack and setup
 
-Core positioning and architectural boundaries:
+Next.js 15 App Router (standalone output), React 19, TypeScript 5.9 strict, Tailwind CSS 4 via PostCSS, Lucide React, Fraunces and Inter Tight via next/font/google. Mostly server-rendered components with small client components for links, analytics and the sticky CTA.
 
-- **Primary value**: Practical AI education, real operational examples, and beginner-friendly implementation guidance for established local businesses.
-- **Secondary value**: Peer connection with fellow Stateline-area business owners tackling similar day-to-day bottlenecks.
-- **Single conversion destination**: Free membership hosted on Whop (`https://whop.com/clockout-59ae/clockout-local-business-owners-10`).
-- **Clear offer separation**: Free community membership, future optional Pro membership, and Clockout's separate consulting/custom software engagements (`https://clockout.us/`) are kept distinct and transparent.
+Use Node.js compatible with the locked dependencies (Node 20 types are declared, but actual runtime compatibility must be checked) and a Bun release supporting lockfile version 2. No runtime version is pinned. Bun is preferred because [bun.lock](bun.lock) is the only tracked lockfile; do not generate a second lockfile casually. AI Studio may manage installation independently.
 
----
-
-## Technology Stack
-
-- **Framework**: [Next.js 15](https://nextjs.org/) (App Router, `output: 'standalone'`)
-- **UI Runtime**: [React 19](https://react.dev/) (Server Components by default; minimal leaf Client Components)
-- **Language**: [TypeScript 5.9](https://www.typescriptlang.org/) (`strict: true`)
-- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/) via `@tailwindcss/postcss` and Clockout CSS custom properties (`app/globals.css`)
-- **Typography**: `Fraunces` (editorial display serif) + `Inter Tight` (UI and body sans) self-hosted via `next/font/google`
-- **Icons**: [Lucide React](https://lucide.dev/)
-- **Testing & Quality**: Node.js built-in test runner (`node:test` via `tsx`), TypeScript compiler (`tsc --noEmit`), and ESLint 9 (`eslint-config-next`)
-
----
-
-## Local Development
-
-### Prerequisites
-
-- **Node.js** `20.x` or newer (or **Bun** `1.1+`)
-
-### Setup
-
-1. Install dependencies:
-
-   ```bash
-   npm install
-   # or: bun install
-   ```
-
-2. Create a local environment file from the template:
-
-   ```bash
-   cp .env.example .env.local
-   ```
-
-3. Start the development server on port `3000`:
-
-   ```bash
-   npm run dev
-   ```
-
-4. Open `http://localhost:3000` in your browser.
-
----
-
-## Build, Test & Verification Commands
-
-| Command | Description |
-| :--- | :--- |
-| `npm run dev` | Starts the Next.js development server (`distDir: .next/cache/dev`). |
-| `npm run build` | Creates an optimized standalone production build (`distDir: .next`). |
-| `npm run start` | Serves the production build via `next start`. |
-| `npm run lint` | Runs ESLint across the repository (`eslint .`). |
-| `npx tsc --noEmit` | Runs full TypeScript type checking with zero emitted files. |
-| `npx --yes tsx --test lib/community-config.test.ts` | Runs unit tests for UTM sanitization, Whop URL generation, sticky CTA scroll geometry, and analytics click deduplication. |
-| `npm run clean` | Cleans Next.js build output (`next clean`). |
-
-> **Note on concurrent dev & build isolation**: `next.config.ts` uses `.next/cache/dev` during `PHASE_DEVELOPMENT_SERVER` and `.next` for production builds so running `npm run build` alongside a live `npm run dev` instance never clobbers `routes-manifest.json` or compiled route manifests.
-
----
-
-## Architecture & Directory Structure
-
-```text
-clockout-community-landing/
-├── .agents/                    # Product spec, design system, marketing brief & 24 agent skills
-│   ├── DESIGN.md               # Clockout aesthetic direction, color tokens & typography rules
-│   ├── PRODUCT.md              # Offer boundaries, positioning & conversion requirements
-│   ├── product-marketing.md    # Stateline audience & messaging context
-│   ├── skill-manifest.md       # Index of curated project-local skills
-│   └── skills/                 # 24 specialized design, CRO, accessibility & copy skills
-├── app/
-│   ├── globals.css             # Tailwind v4 import, Clockout tokens, focus & reduced-motion rules
-│   ├── icon.svg                # Clockout isometric cube favicon
-│   ├── layout.tsx              # Root layout, Google Fonts, metadata & robots indexing gate
-│   ├── opengraph-image.tsx     # Dynamic 1200x630 OpenGraph social card (next/og)
-│   ├── page.tsx                # Six-section landing page composition (Server Component)
-│   └── robots.ts               # Dynamic /robots.txt synced with NEXT_PUBLIC_ENABLE_INDEXING
-├── components/
-│   ├── Header.tsx              # Brand wordmark, desktop section anchors & header CTA
-│   ├── HeroSection.tsx         # 5-second value proposition, primary CTA & founder dossier
-│   ├── FounderCredibility.tsx  # Donovin Sims portrait, background & regional roots
-│   ├── TopicsSection.tsx       # Section 2: Six practical business AI use cases (#topics)
-│   ├── TopicItem.tsx           # Individual numbered operational topic row
-│   ├── OnboardingSection.tsx   # Section 3: 3-question check, walkthrough & join timeline (#inside)
-│   ├── ExerciseStep.tsx        # Prompt card within the 3-question bottleneck check
-│   ├── OnboardingStep.tsx      # Connected step in the post-join timeline
-│   ├── AudienceSection.tsx     # Section 4: Stateline business fit & community standards (#who-its-for)
-│   ├── FaqSection.tsx          # Section 5: Native <details> FAQ accordion (#faq)
-│   ├── FinalCtaSection.tsx     # Section 6: Dark-surface closing conversion section (#final-cta)
-│   ├── Footer.tsx              # Clockout corporate link, contact email & privacy policy
-│   ├── JoinCommunityLink.tsx   # Client CTA link with UTM forwarding & click tracking
-│   ├── StickyMobileCta.tsx     # Mobile-only fixed CTA bar with scroll-bound visibility & inert handling
-│   ├── PageViewTracker.tsx     # Client page-view analytics hook on initial visit
-│   ├── SectionContainer.tsx    # Shared 1200px max-width container & vertical rhythm wrapper
-│   └── ClockoutWordmark.tsx    # Official Clockout cube + wordmark component
-├── hooks/
-│   └── use-mobile.ts           # Viewport breakpoint hook via React.useSyncExternalStore
-├── lib/
-│   ├── community-config.ts     # Canonical URLs, UTM sanitizer, Whop URL builder & sticky CTA logic
-│   ├── community-config.test.ts# Deterministic unit test suite (node:test)
-│   ├── analytics.ts            # Zero-dependency, opt-in analytics provider abstraction
-│   └── utils.ts                # Tailwind class merging helper (clsx + tailwind-merge)
-└── public/
-    └── images/
-        ├── clockout-mark.svg   # Clockout vector mark
-        └── donovin-sims.jpg    # Authentic founder portrait
+```sh
+bun install --frozen-lockfile
+cp .env.example .env.local
+bun run dev
 ```
 
----
+Open http://localhost:3000 (or the port reported by Next). Leave indexing disabled and canonical unset. Replace the APP_URL placeholder with a valid local URL or leave it unset if not needed. For npm-only environments, npm install is possible but not locked/reproducible from this repo; avoid committing an incidental package-lock.json.
 
-## Whop Integration & UTM Forwarding
+## Commands and verification
 
-All membership calls-to-action route visitors to Clockout's free Whop community page defined in `lib/community-config.ts`:
+[package.json](package.json) is the authoritative script list.
 
-```ts
-export const WHOP_COMMUNITY_URL =
-  'https://whop.com/clockout-59ae/clockout-local-business-owners-10';
-```
+| Command | Status / purpose |
+|---|---|
+| bun run dev | Existing: next dev; development output .next/cache/dev |
+| bun run build | Existing: next build; production output .next, standalone |
+| bun run start | Existing: next start; use standalone server for standalone hosting |
+| bun run lint | Existing: eslint .; required separately because build ignores lint errors |
+| bun run clean | Existing: next clean; validity unverified, see deployment follow-up |
+| bun run --bun tsc --noEmit | Direct local compiler invocation, proposed; no typecheck script |
+| bun test lib/community-config.test.ts lib/landing-copy.test.ts | Proposed direct Bun invocation for the two node:test suites; execute to establish compatibility |
 
-### Tracked CTA Locations
+Node alternative after installing dependencies: npm run dev/build/lint and npx --no-install tsc --noEmit; if an approved TS runner is installed, use tsx --test lib/community-config.test.ts lib/landing-copy.test.ts. tsx is not declared as a dependency; do not assume it is installed or automatically download it. No test/typecheck script or CI workflow was found in the reviewed tree. Commands above were inspected, not executed in the documentation review. Build checks TypeScript but ignores lint errors. Development and production output paths are intentionally separated in [next.config.ts](next.config.ts); retain this AI Studio compatibility behavior.
 
-Every `JoinCommunityLink` instance identifies its placement using `CtaLocation`:
+## Repository orientation
 
-- `header` — Top navigation bar CTA
-- `hero` — Primary above-the-fold CTA
-- `onboarding` — Mid-page conversion card beside the post-join timeline
-- `final_cta` — Closing dark-surface CTA section
-- `sticky_mobile` — Mobile sticky bottom bar (visible only after scrolling past the hero CTA and hidden before `#final-cta` and `<footer>`)
+| Path | Responsibility |
+|---|---|
+| [AGENTS.md](AGENTS.md) | Agent instructions, approval boundaries, task routing |
+| [.agents/](.agents/) | Product, design, marketing, deployment and 24 project-local skills |
+| [app/page.tsx](app/page.tsx) | Six-section page, skip link, header/footer, JSON-LD, client trackers |
+| [app/layout.tsx](app/layout.tsx) | Fonts, metadata, canonical and indexing gate |
+| [app/globals.css](app/globals.css) | Actual design tokens, focus, reduced motion |
+| [app/robots.ts](app/robots.ts) | robots.txt indexing gate |
+| [app/opengraph-image.tsx](app/opengraph-image.tsx), [app/icon.svg](app/icon.svg) | Social card and favicon |
+| [components/](components/) | Landing sections and shared UI |
+| [hooks/use-mobile.ts](hooks/use-mobile.ts) | Viewport hook |
+| [lib/landing-copy.ts](lib/landing-copy.ts) | Central implemented landing-page and SEO copy module |
+| [lib/community-config.ts](lib/community-config.ts) | Official destinations, identity, indexing, canonical, UTMs and sticky CTA geometry |
+| [lib/analytics.ts](lib/analytics.ts) | Opt-in, inactive-by-default analytics abstraction |
+| [lib/community-config.test.ts](lib/community-config.test.ts) | UTM, Whop URL, sticky geometry and analytics tests |
+| [lib/landing-copy.test.ts](lib/landing-copy.test.ts) | Copy constraints, founder voice, content structure and CTA tests |
+| [lib/utils.ts](lib/utils.ts) | Class merging helper |
+| [public/images/](public/images/) | Clockout mark and founder photo |
+| [brand/assets.md](brand/assets.md) | Asset reference |
+| [campaign history](campaigns/stateline-community-launch/landing-page.md) | Historical copy audit and untested variants |
 
-### Sanitized UTM Passthrough
+### Component responsibilities
 
-When a visitor arrives with campaign parameters (e.g., `?utm_source=linkedin&utm_campaign=stateline_launch`), `JoinCommunityLink` forwards **only** the five approved UTM keys to Whop:
+Header and ClockoutWordmark provide identity/navigation. HeroSection and FounderCredibility establish the value proposition and authentic founder background. TopicsSection and TopicItem explain six operational use cases. OnboardingSection, ExerciseStep and OnboardingStep provide an ungated editorial bottleneck exercise and a post-join timeline. AudienceSection explains fit; FaqSection uses native details/summary; FinalCtaSection closes with the same membership CTA; Footer links to Clockout, privacy and contact.
 
-- `utm_source`
-- `utm_medium`
-- `utm_campaign`
-- `utm_content`
-- `utm_term`
+SectionContainer defines the shared 1120px max width and responsive horizontal padding. JoinCommunityLink provides all five CTA placements (header, hero, onboarding, final_cta, sticky_mobile); StickyMobileCta appears only between the hero and final CTA on mobile. PageViewTracker calls the inactive analytics adapter. Keep customer-facing copy centralized in landing-copy.ts where applicable; some structural labels/footer strings remain component-local.
 
-`extractAllowedUtms()` strips ASCII control characters, trims whitespace, caps each parameter value at `120` characters, and discards all unapproved query parameters, tokens, or personal identifiers.
+## Membership and environment
 
----
+The only membership destination is WHOP_COMMUNITY_URL in community-config.ts. UTM forwarding allows utm_source, utm_medium, utm_campaign, utm_content and utm_term; values are trimmed, control characters removed and limited to 120 characters. Other query keys are discarded; allowed UTM values must still never contain personal data.
 
-## Environment Variables
+| Variable | Template/default behavior |
+|---|---|
+| APP_URL | Template placeholder MY_APP_URL; AI Studio is documented as injecting an origin. Used as metadataBase fallback; invalid/unset returns undefined. |
+| NEXT_PUBLIC_ENABLE_INDEXING | false; only exact string true enables indexing |
+| NEXT_PUBLIC_CANONICAL_URL | Empty; valid HTTP(S) URL accepted when configured, otherwise unset |
+| DISABLE_HMR | Platform-provided optional flag; exact true disables dev webpack watching |
 
-Copy `.env.example` to `.env.local` for local development or configure these variables in your hosting platform:
+See [.env.example](.env.example) and [DEPLOYMENT](.agents/DEPLOYMENT.md) for environment, analytics, hosting options, release and recovery details. No approved production domain or active analytics provider is established. The source contains no custom auth, database, paid membership or AI inference implementation. Optional Pro is planned only; consulting is separate. The temporary preview URL is supplied by the owner, not proof of current deployed revision.
 
-| Variable | Required | Default | Purpose |
-| :--- | :--- | :--- | :--- |
-| `APP_URL` | Optional | `""` | Runtime origin URL used as fallback `metadataBase` for resolving OpenGraph metadata URLs when `NEXT_PUBLIC_CANONICAL_URL` is not set. |
-| `NEXT_PUBLIC_ENABLE_INDEXING` | Optional | `"false"` | Search indexing safety switch. When `"false"` (or unset), renders `noindex, nofollow` metadata and `Disallow: /` in `/robots.txt`. Set to `"true"` **only** when live on the final production domain. |
-| `NEXT_PUBLIC_CANONICAL_URL` | Optional | `""` | Approved public canonical URL (e.g., `https://clockout.us/community`). Must be a valid `https://` or `http://` URL; populates `<link rel="canonical">` and `metadataBase` when set. |
+## Further context
 
----
-
-## Analytics Configuration
-
-Analytics in `lib/analytics.ts` is **inactive by default** (`activeProvider = null`). While unregistered, zero third-party scripts are loaded and zero tracking requests are made.
-
-### Supported Events
-
-1. `page_view` — Fired once per page load by `PageViewTracker` with sanitized UTM parameters.
-2. `community_join_click` — Fired on Whop CTA activation with `cta_location` and sanitized UTM parameters (deduplicated within a `500ms` window per CTA signature, wrapped in `try/catch` so analytics errors can never block navigation).
-
-### Activating an Analytics Provider
-
-To wire an approved analytics service (such as Plausible, PostHog, GA4, or a first-party endpoint), call `registerAnalyticsProvider()` during client initialization (for example inside `components/PageViewTracker.tsx`):
-
-```ts
-import { registerAnalyticsProvider } from '@/lib/analytics';
-
-registerAnalyticsProvider({
-  name: 'clockout-analytics',
-  track: (payload) => {
-    // Forward `page_view` or `community_join_click` to your approved provider
-  },
-});
-```
-
----
-
-## Deployment Instructions
-
-### Pre-Launch Checklist
-
-1. Verify `WHOP_COMMUNITY_URL` in `lib/community-config.ts` resolves to the active free Whop listing.
-2. Set `NEXT_PUBLIC_CANONICAL_URL` in your production environment (e.g., `https://clockout.us/community`).
-3. Set `NEXT_PUBLIC_ENABLE_INDEXING="true"` once the site is live on its final public URL so search engines can index `/` and `/robots.txt` serves `Allow: /`.
-4. Run `npm run lint && npx tsc --noEmit && npm run build` to confirm a clean build.
-
-### Option A: Vercel (Recommended for Next.js)
-
-1. Import the private `clockout-community-landing` GitHub repository into Vercel.
-2. Framework Preset: **Next.js** (auto-detected), Build Command: `npm run build`.
-3. Configure `NEXT_PUBLIC_ENABLE_INDEXING` and `NEXT_PUBLIC_CANONICAL_URL` under **Project Settings → Environment Variables**.
-4. Attach your custom domain (or configure subpath routing from `clockout.us/community`).
-
-### Option B: Standalone Node.js / Docker / Google Cloud Run
-
-`next.config.ts` enables `output: 'standalone'` for minimal container deployments:
-
-```bash
-npm run build
-cp -r public .next/standalone/public
-cp -r .next/static .next/standalone/.next/static
-PORT=3000 HOSTNAME=0.0.0.0 node .next/standalone/server.js
-```
+[Product](.agents/PRODUCT.md) · [Marketing](.agents/product-marketing.md) · [Design](.agents/DESIGN.md) · [Skill routing](.agents/skill-manifest.md).

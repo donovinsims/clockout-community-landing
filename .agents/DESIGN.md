@@ -1,33 +1,48 @@
-# DESIGN.md — Clockout Community Design System
+# Clockout Community design system
 
-Aligned directly with Clockout's verified brand identity at `https://clockout.us/`.
+## Intent
 
-## Color Tokens
-- `--bg-primary`: `#FFFFFF` (dominant clean paper canvas)
-- `--bg-secondary`: `#F5F5F2` (`hsl(60 9.1% 95.7%)`, warm-stone editorial alternating surface)
-- `--bg-tertiary`: `#F0F2F7` (`hsl(228 20% 95.1%)`, cool-tinted subtle surface)
-- `--text-primary`: `#0B0B0D` (`hsl(240 8% 5%)`, deep crisp ink)
-- `--text-secondary`: `#47474E` (`hsl(240 4.7% 29.2%)`, >= 8.4:1 contrast)
-- `--text-tertiary`: `#5E5E67` (tuned muted ink, >= 6.0:1 contrast on primary & secondary canvases)
-- `--action-primary`: `#2337FF` (Clockout electric cobalt, 6.0:1 contrast with white text)
-- `--action-hover`: `#001AFF`
-- `--action-active`: `#1322C4`
-- `--border-subtle`: `rgba(11, 11, 13, 0.09)`
-- `--border-default`: `rgba(11, 11, 13, 0.20)`
+Calm editorial design, clear hierarchy, local credibility and a single conversion path. The current implementation uses Clockout-inspired paper/stone surfaces, deep ink, cobalt actions and authentic founder imagery. Parent-site parity is a design intention; it was not independently checked in this review.
 
-## Typography
-- **Display / Headings**: `Fraunces` (optical-size editorial serif, variable, tight refined tracking `-0.025em` to `-0.03em`)
-- **Body / UI**: `Inter Tight` (verified Clockout body typeface, crisp readability, `16px–18px`, line-height `1.55–1.65`)
-- **Numeric Rhythm**: `tabular-nums` on step indices and topic numbering.
+## Implemented tokens
 
-## Layout & Rhythm
-- Max content container: `1120px` (`max-w-[1120px]`)
-- Max prose measure: `680px` (`max-w-[680px]`, ~65–72ch)
-- Alternating paper (`#FFFFFF`) and warm-stone (`#F5F5F2`) bands separated by 1px hairlines, closing on deep ink (`#0B0B0D`) for the decisive Final CTA.
-- Ruled editorial grids and single coherent surfaces; zero nested cards, zero pill badges, zero decorative gradients or glows.
+Source: [app/globals.css](../app/globals.css). These are current values, not unverified contrast measurements.
 
-## Component Polish (`better-ui` & `fixing-accessibility`)
-- Primary CTA: `min-h-[52px]`, optical icon padding (`ps-6 pe-5`), hover guarded by Tailwind v4 `@media (hover: hover)`, tactile `active:scale-[0.99]`, crisp `focus-visible` ring.
-- Authentic founder portrait: `outline outline-1 -outline-offset-1 outline-black/10` (pure black 10% inset outline).
-- Native `<details>` / `<summary>` FAQ with item 1 open by default.
-- Respects `prefers-reduced-motion` globally.
+| Token | Value |
+|---|---|
+| --bg-primary | #ffffff |
+| --bg-secondary | #f5f5f2 |
+| --bg-tertiary | #f0f2f7 |
+| --bg-ink | #0b0b0d |
+| --text-primary | #0b0b0d |
+| --text-secondary | #47474e |
+| --text-tertiary | #5a5a64 |
+| --action-primary | #2337ff |
+| --action-hover | #001aff |
+| --action-active | #1322c4 |
+| --action-tint | rgba(35, 55, 255, 0.08) |
+| --border-subtle | rgba(11, 11, 13, 0.09) |
+| --border-default | rgba(11, 11, 13, 0.2) |
+| --image-outline | oklch(0 0 0 / 0.1) |
+
+--shadow-surface is a subtle three-layer shadow; use its exact definition in CSS. The closing dark section has local light-text overrides. Do not invent token values or claim unused tokens are applied everywhere.
+
+## Type and layout
+
+[layout.tsx](../app/layout.tsx) loads Fraunces (display) and Inter Tight (body/UI), weights 400/500/600, swap. CSS provides system fallbacks. Hero headings use 2.0625/2.75/3.25rem across breakpoints and tight tracking; section headings typically use 1.75/2.125/2.5rem. Body sizes vary by role; prefer readable approximately 16–18px main prose and measured line lengths. Numbered topics and pain math use tabular figures where implemented.
+
+[SectionContainer](../components/SectionContainer.tsx) is 1120px maximum with px-5, sm:px-8, lg:px-12. Selected prose sections use 680px or character-based measures. Typical content bands use py-16 sm:py-20 lg:py-24. Hero, final CTA and footer have their own rhythm. Layout stacks on small screens; editorial 12-column grids activate at lg in key sections. Desktop navigation appears at md; sticky mobile CTA is hidden at md and above. Preserve native safe-area padding, no horizontal overflow and responsive reading order.
+
+## Component and interaction conventions
+
+- Reuse SectionContainer and shared [JoinCommunityLink](../components/JoinCommunityLink.tsx). Membership CTA variants are primary/header/onDark/sticky, with minimum heights 52/44/52/48px respectively. Primary uses optical ps-6 pe-5; current active scale is 0.985. Tailwind hover utilities and explicit focus-visible styles supply interaction feedback; verify compiled hover behavior rather than assuming it.
+- [StickyMobileCta](../components/StickyMobileCta.tsx) uses geometry from community-config, scroll/resize scheduling, inert, aria-hidden, tabIndex and safe-area bottom padding. Show after hero sentinel leaves viewport; hide when final CTA reaches 92% of viewport height and keep hidden through footer.
+- [FaqSection](../components/FaqSection.tsx) uses native details/summary with first item initially open; CSS rotates the chevron.
+- [FounderCredibility](../components/FounderCredibility.tsx) uses the authentic photo with a pure black 10% inset outline and responsive size. [ClockoutWordmark](../components/ClockoutWordmark.tsx) uses the existing SVG. See [brand assets](../brand/assets.md).
+- Lucide icons should be consistent, restrained, optically aligned and decorative where text already provides meaning. Retain semantic HTML and meaningful image alt text.
+
+## Accessibility and design requirements
+
+Target WCAG 2.2 AA; verify keyboard order, visible focus, accessible names, contrast, zoom, reflow, touch targets, reduced motion, sticky CTA visibility and screen reader behavior. Existing global focus outline is 2px cobalt with 3px offset, smooth scrolling only without reduced-motion preference, and reduced-motion overrides. [page.tsx](../app/page.tsx) includes a skip link. These features do not constitute a completed accessibility audit.
+
+Avoid generic AI gradients/glows, excessive pills, dashboard-style card grids, decorative icons without meaning, fake portraits, nested card clutter and new unrelated brand palettes. Selective bordered panels and editorial grids already exist; retain useful surfaces. No redesign implied by this document. Validate changes in an actual rendered page and respect [product scope](PRODUCT.md).
