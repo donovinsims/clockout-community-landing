@@ -17,7 +17,7 @@ For business accuracy, consult the parent knowledge base when local documentatio
 
 ## Stack and setup
 
-Next.js 15 App Router (standalone output), React 19, TypeScript 5.9 strict, Tailwind CSS 4 via PostCSS, Lucide React, Fraunces and Inter Tight via next/font/google. Mostly server-rendered components with small client components for links, analytics, desktop navigation scroll-spy, worksheet focus, progressive FAQ disclosure, below-the-fold reveals, and the sticky CTA.
+Next.js 15 App Router (standalone output), React 19, TypeScript 5.9 strict, Tailwind CSS 4 via PostCSS, Lucide React, Fraunces and Inter Tight via next/font/google. Mostly server-rendered components with small client components for links, analytics, desktop navigation scroll-spy, interactive three-step bottleneck assessment, progressive FAQ disclosure, below-the-fold reveals, and the sticky CTA.
 
 Use Node.js compatible with the locked dependencies (Node 20 types are declared, but actual runtime compatibility must be checked) and a Bun release supporting lockfile version 2. No runtime version is pinned. Bun is preferred because [bun.lock](bun.lock) is the only tracked lockfile; do not generate a second lockfile casually. AI Studio may manage installation independently.
 
@@ -41,9 +41,9 @@ Open http://localhost:3000 (or the port reported by Next). Leave indexing disabl
 | bun run lint | Existing: eslint .; required separately because build ignores lint errors |
 | bun run clean | Existing: next clean; validity unverified, see deployment follow-up |
 | bun run --bun tsc --noEmit | Direct local compiler invocation; no package typecheck script |
-| bun test lib/community-config.test.ts lib/landing-copy.test.ts lib/seo.test.ts lib/motion-choreography.test.ts | Direct Bun invocation for all four `node:test` suites (UTM/config, copy hygiene, SEO/indexing/schema safety, and motion choreography/disclosure helpers) |
+| bun test lib/community-config.test.ts lib/landing-copy.test.ts lib/seo.test.ts lib/motion-choreography.test.ts lib/bottleneck-assessment.test.ts | Direct Bun invocation for all five `node:test` suites (UTM/config, copy hygiene & budgets, SEO/indexing/schema safety, motion choreography/disclosure helpers, and rule-based bottleneck assessment) |
 
-Node alternative after installing dependencies: `npm run dev`, `npm run build`, `npm run lint`, `npx --no-install tsc --noEmit`, and `npx --yes tsx --test lib/community-config.test.ts lib/landing-copy.test.ts lib/seo.test.ts lib/motion-choreography.test.ts` (note: `tsx` is not declared in `package.json`, so use an approved runner in offline/CI environments). Build checks TypeScript but ignores lint errors, so run lint independently. Development and production output paths are intentionally separated in [next.config.ts](next.config.ts); retain this AI Studio compatibility behavior.
+Node alternative after installing dependencies: `npm run dev`, `npm run build`, `npm run lint`, `npx --no-install tsc --noEmit`, and `npx --yes tsx --test lib/community-config.test.ts lib/landing-copy.test.ts lib/seo.test.ts lib/motion-choreography.test.ts lib/bottleneck-assessment.test.ts` (note: `tsx` is not declared in `package.json`, so use an approved runner in offline/CI environments). Build checks TypeScript but ignores lint errors, so run lint independently. Development and production output paths are intentionally separated in [next.config.ts](next.config.ts); retain this AI Studio compatibility behavior.
 
 ## Repository orientation
 
@@ -53,23 +53,25 @@ Node alternative after installing dependencies: `npm run dev`, `npm run build`, 
 | [.agents/](.agents/) | Product, design, marketing, deployment, [SEO standards](.agents/SEO.md), and 33 project-local skills (including `claude-seo` v2.7.1) |
 | [docs/seo-agent-handoff.md](docs/seo-agent-handoff.md) | Complete SEO changelog, future-agent handoff, intentional exclusions, remaining backlog, and open owner questions |
 | [docs/seo-audit.md](docs/seo-audit.md) | Baseline-to-post-optimization SEO audit, entity grounding snapshot, and manual production launch checklist |
-| [app/page.tsx](app/page.tsx) | Six-section page, skip link, header/footer, server-rendered JSON-LD, client trackers |
+| [app/page.tsx](app/page.tsx) | Seven-section page, skip link, header/footer, server-rendered JSON-LD, client trackers |
 | [app/layout.tsx](app/layout.tsx) | Fonts, metadata, canonical, OpenGraph, and indexing gate (`buildSiteMetadata`) |
-| [app/globals.css](app/globals.css) | Actual design tokens, motion tokens, fine-pointer hover guards, focus, and scoped reduced motion |
+| [app/globals.css](app/globals.css) | Light-mode design tokens, semantic surface/border aliases, motion tokens, fine-pointer hover guards, focus, and scoped reduced motion |
 | [app/robots.ts](app/robots.ts) | Environment-aware `/robots.txt` (`Disallow: /` in preview; `Allow: /` + `Sitemap` in production) |
 | [app/sitemap.ts](app/sitemap.ts) | Environment-aware `/sitemap.xml` (empty `<urlset>` in preview; canonical URL in production) |
 | [app/opengraph-image.tsx](app/opengraph-image.tsx), [app/icon.svg](app/icon.svg) | Dynamic 1200x630 social card and favicon |
 | [components/](components/) | Landing sections and shared UI |
 | [hooks/use-mobile.ts](hooks/use-mobile.ts) | Viewport hook |
 | [lib/landing-copy.ts](lib/landing-copy.ts) | Central implemented landing-page and SEO copy module |
+| [lib/bottleneck-assessment.ts](lib/bottleneck-assessment.ts) | Pure rule-based 3-step bottleneck assessment engine and 1:1 topic mapping |
 | [lib/community-config.ts](lib/community-config.ts) | Official destinations, identity, indexing, canonical/sitemap URL builders, UTMs and sticky CTA geometry |
 | [lib/seo.ts](lib/seo.ts) | Centralized metadata, robots, sitemap, and Schema.org JSON-LD (`Organization`, `Person`, `WebSite`, `WebPage`) builders |
 | [lib/analytics.ts](lib/analytics.ts) | Opt-in, inactive-by-default analytics abstraction |
-| [lib/community-config.test.ts](lib/community-config.test.ts) | UTM, Whop URL, sticky geometry and analytics tests |
-| [lib/landing-copy.test.ts](lib/landing-copy.test.ts) | Copy constraints, founder voice, content structure and CTA tests |
+| [lib/community-config.test.ts](lib/community-config.test.ts) | UTM, Whop URL, sticky geometry (including mid-page CTA avoidance) and analytics tests |
+| [lib/landing-copy.test.ts](lib/landing-copy.test.ts) | Copy budgets, claim truthfulness, founder voice, 10-FAQ structure and CTA tests |
+| [lib/bottleneck-assessment.test.ts](lib/bottleneck-assessment.test.ts) | Unit tests for 1:1 topic mapping and maturity × frequency rule-based recommendations |
 | [lib/seo.test.ts](lib/seo.test.ts) | SERP length/non-templated gates, preview noindex safety, production canonical/sitemap, and JSON-LD truthfulness tests |
 | [lib/motion-choreography.ts](lib/motion-choreography.ts) | Pure stagger curve, scroll-spy resolution, and progressive FAQ disclosure helpers |
-| [lib/motion-choreography.test.ts](lib/motion-choreography.test.ts) | Unit tests for non-uniform stagger budgets, scroll-spy, and progressive FAQ disclosure states |
+| [lib/motion-choreography.test.ts](lib/motion-choreography.test.ts) | Unit tests for non-uniform stagger budgets, scroll-spy (including clear past last section), and progressive FAQ disclosure states |
 | [lib/utils.ts](lib/utils.ts) | Class merging helper |
 | [public/images/](public/images/) | Clockout mark and founder photo |
 | [brand/assets.md](brand/assets.md) | Asset reference |
@@ -77,9 +79,9 @@ Node alternative after installing dependencies: `npm run dev`, `npm run build`, 
 
 ### Component responsibilities
 
-Header, HeaderNav and ClockoutWordmark provide identity and sticky desktop scroll-spy navigation (with `priority` eager loading on the above-the-fold header mark). HeroSection and FounderCredibility establish the value proposition and authentic founder background with zero hero load delay (uniform mobile/tablet/desktop story parity and `fetchPriority="high"` on the founder portrait). TopicsSection and TopicItem explain six operational use cases. OnboardingSection, BottleneckWorksheet, ExerciseStep and OnboardingStep provide an ungated editorial bottleneck exercise with synchronized step/example focus and a post-join timeline. AudienceSection explains fit; FaqSection and FaqAccordion use native `<details>`/`<summary>` with progressive grid-track disclosure enhancement; EditorialReveal coordinates progressive below-the-fold reveals via native `IntersectionObserver`; FinalCtaSection closes with the same membership CTA; Footer links to Clockout, privacy and contact.
+Header, HeaderNav, MobileJumpNav and ClockoutWordmark provide the 3-zone desktop sticky header with scroll-spy navigation, lowercase `Fraunces` wordmark aligned with `clockout.us`, and a non-sticky mobile jump strip. HeroSection and HeroWorkflowDemo establish the value proposition, compact founder trust signal, 3-stage illustrative voice-note-to-recap workflow card, and 3-column differentiator ledger. FieldGuideInteractiveFlow coordinates TopicsSection (six operational bottlenecks via TopicItem) 1:1 with BottleneckAssessment (an ungated browser-only three-step assessment with editable progress breadcrumbs, `Back`, `Start over`, and a `<noscript>` fallback). MembershipValueSection previews three labeled illustrative community excerpts alongside a verified 3-step Whop onboarding timeline (using OnboardingStep) and mid-page CTA sentinel (`data-sticky-cta-avoid="true"`). AudienceSection pairs lazy-loaded FounderCredibility with fit/not-fit criteria, Stateline towns, and the posted zero-solicitation house rule; FaqSection and FaqAccordion preserve all 10 Q&As in SSR HTML using native `<details>`/`<summary>` (top 5 visible + 5 inside a native progressive disclosure group, all initially collapsed with `#faq-*` hash deep-link auto-open); EditorialReveal coordinates subtle below-the-fold reveals via native `IntersectionObserver`; FinalCtaSection closes with the membership CTA; Footer links to Clockout, privacy and contact.
 
-SectionContainer defines the shared 1120px max width and responsive horizontal padding. JoinCommunityLink provides all five CTA placements (header, hero, onboarding, final_cta, sticky_mobile); StickyMobileCta appears only between the hero and final CTA on mobile. PageViewTracker calls the inactive analytics adapter. Keep customer-facing copy centralized in landing-copy.ts where applicable; some structural labels/footer strings remain component-local.
+SectionContainer defines the shared 1120px max width and responsive horizontal padding. JoinCommunityLink provides all five CTA placements (`header`, `hero`, `onboarding`, `final_cta`, `sticky_mobile`); StickyMobileCta appears only between the hero and final CTA on mobile while hiding whenever the mid-page primary CTA sentinel is on screen. PageViewTracker calls the inactive analytics adapter. Keep customer-facing copy centralized in `landing-copy.ts` and `bottleneck-assessment.ts` where applicable.
 
 ## Membership and environment
 

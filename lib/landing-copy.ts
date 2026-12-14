@@ -1,29 +1,34 @@
+import type {
+  AssessmentProblemId,
+  OperationalTopicId,
+} from './bottleneck-assessment';
+
 export interface HeroDifferentiator {
   lead: string;
   detail: string;
 }
 
-export interface PainMathItem {
-  hours: string;
-  task: string;
+export interface HeroWorkflowStage {
+  step: string;
+  meta: string;
+  content: string;
 }
 
 export interface PracticalTopicCopy {
-  index: string;
+  index: OperationalTopicId;
+  problemId: AssessmentProblemId;
   category: string;
   title: string;
   description: string;
+  actionLabel: string;
 }
 
-export interface BottleneckQuestion {
-  stepNumber: string;
-  question: string;
-  guidance: string;
-}
-
-export interface WorkedExampleEntry {
-  label: string;
-  value: string;
+export interface IllustrativeResourcePreview {
+  index: string;
+  typeLabel: string;
+  badge: string;
+  title: string;
+  excerpt: string;
 }
 
 export interface MembershipStepCopy {
@@ -33,6 +38,7 @@ export interface MembershipStepCopy {
 }
 
 export interface FaqItemCopy {
+  id: string;
   question: string;
   answer: string;
 }
@@ -48,11 +54,13 @@ export const SEO_COPY = {
 
 export const HEADER_COPY = {
   navLinks: [
-    { label: 'Where AI pays off', href: '#topics' },
-    { label: '2-minute check', href: '#inside' },
+    { label: 'Problems', href: '#topics' },
+    { label: '2-min check', href: '#inside' },
+    { label: 'Inside', href: '#membership' },
     { label: 'Who fits', href: '#who-its-for' },
-    { label: 'Straight answers', href: '#faq' },
+    { label: 'FAQ', href: '#faq' },
   ],
+  mobileJumpLabel: 'Jump to section',
   ctaLabel: 'Join free',
 } as const;
 
@@ -60,294 +68,323 @@ export const HERO_COPY = {
   kickerHighlight: 'Free online AI community',
   kickerRegion: 'Rockford, Roscoe, Beloit & the Stateline',
   headline:
-    'Practical AI for local business owners: fix missed calls and 9 PM paperwork.',
+    'Practical AI for local business owners: fix missed calls, quiet quotes, and 9 PM paperwork.',
   subheadline:
-    'Clockout Community is a free online AI education community for local and service business owners across Rockford, Roscoe, Beloit, and the Stateline. Skip tech-marketer hype: tighten missed calls, stalled quotes, and messy weekly workflows first, then use simple AI tools to handle the repetitive typing.',
+    'AI for Stateline Business Owners is a free online community from Clockout for local and service businesses in Rockford, Roscoe, Beloit, and the Stateline. Tighten missed calls, quotes, and admin workflows first, then use plain-English AI for repetitive typing.',
   primaryCtaLabel: 'Join the community free',
-  secondaryAnchorLabel: 'Try the 2-minute bottleneck check',
-  frictionReducer:
-    '$0 membership · Zero sales pitches · Quick free signup on Whop',
+  secondaryAnchorLabel: 'Find your first workflow',
+  frictionReducer: '$0 free membership on Whop · Zero sales pitches',
+  founderSignal: {
+    line: 'Hosted by Donovin Sims · Clockout · Roscoe, IL',
+    linkLabel: 'Meet the host',
+    href: '#who-its-for',
+  },
+  workflowDemo: {
+    badge: 'Illustrative workflow example',
+    title: '30-second truck voice note to ready-to-send recap',
+    stages: [
+      {
+        step: '01. Raw input',
+        meta: 'Phone voice memo',
+        content:
+          '"Elm St water heater check. Tank solid, shutoff valve dripping. Quoted $385 to swap valve and flush Tuesday 8:30."',
+      },
+      {
+        step: '02. Process fix',
+        meta: 'Repeatable habit',
+        content:
+          'Speak four facts before driving: found, did, price quoted, next slot.',
+      },
+      {
+        step: '03. AI-assisted draft',
+        meta: 'Plain-English prompt',
+        content:
+          '"Thanks for having us out. Your tank looks solid, though the shutoff valve has a slow drip. We can replace it and flush the tank Tuesday at 8:30 AM for $385. Hold that spot?"',
+      },
+    ] satisfies readonly HeroWorkflowStage[],
+    reviewNote: 'Owner reviews before sending · No private data in public prompts',
+  },
   differentiators: [
     {
-      lead: 'Fix the process before touching software.',
-      detail:
-        'Automating a messy habit just makes a faster mess. We tighten the workflow on paper first so your fix actually sticks when the schedule gets busy.',
+      lead: 'Process before software.',
+      detail: 'Fix the step on paper first so you never automate a mess.',
     },
     {
-      lead: 'Plain English, zero tech background.',
-      detail:
-        'If you can send a text or record a voice memo on your phone, you have every technical skill required. Many everyday wins run on free AI tools you can test in minutes.',
+      lead: 'Plain English, zero coding.',
+      detail: 'If you can send a text or voice memo, you have every skill needed.',
     },
     {
-      lead: 'Real Stateline operators, not internet gurus.',
-      detail:
-        'Compare notes with local and service business owners across Rockford, Roscoe, Rockton, Loves Park, Machesney Park, South Beloit, Beloit, and Winnebago County.',
+      lead: 'Built for Stateline shops.',
+      detail: 'Practical workflows for crews, trades, and offices, not tech hype.',
     },
   ] satisfies readonly HeroDifferentiator[],
+} as const;
+
+export const TOPICS_COPY = {
+  eyebrow: '01 · Common operational leaks',
+  heading: 'Six weekly headaches local owners fix first.',
+  intro:
+    'Independent owners rarely fall behind on the craft. They fall behind on unpaid admin between jobs. Pick one bottleneck to check:',
+  items: [
+    {
+      index: '01',
+      problemId: 'missed_calls',
+      category: 'Lead speed',
+      title: "Missed calls while you're on a job",
+      description:
+        'Calls hit voicemail while you work. Pair a steady callback window with plain-English text replies that capture job details.',
+      actionLabel: 'Check bottleneck',
+    },
+    {
+      index: '02',
+      problemId: 'quiet_estimates',
+      category: 'Open quotes',
+      title: 'Sent estimates going quiet',
+      description:
+        'Quotes stall when the schedule gets slammed. Set a 3-day and 7-day check-in habit with AI-drafted follow-up notes.',
+      actionLabel: 'Check bottleneck',
+    },
+    {
+      index: '03',
+      problemId: 'evening_paperwork',
+      category: 'After-hours admin',
+      title: 'Typing job notes and emails at 9 PM',
+      description:
+        'Dictate a 30-second voice note between stops and let AI format clean customer recaps for you to review.',
+      actionLabel: 'Check bottleneck',
+    },
+    {
+      index: '04',
+      problemId: 'repeat_questions',
+      category: 'Customer replies',
+      title: 'Re-typing the same customer answers',
+      description:
+        'Turn your real pricing ranges, prep steps, and service windows into a one-page playbook AI tailors in seconds.',
+      actionLabel: 'Check bottleneck',
+    },
+    {
+      index: '05',
+      problemId: 'team_handoffs',
+      category: 'Crew handoffs',
+      title: 'Details dropping between field and office',
+      description:
+        'Software cannot rescue an unclear handoff. Write a five-line checklist your team follows first, then speed up the notes.',
+      actionLabel: 'Check bottleneck',
+    },
+    {
+      index: '06',
+      problemId: 'tool_overload',
+      category: 'Tool filter',
+      title: "Pitched pricey AI tools you don't need",
+      description:
+        'Many small-business AI apps are overpriced wrappers. See what free tools already handle and when a paper checklist wins.',
+      actionLabel: 'Check bottleneck',
+    },
+  ] satisfies readonly PracticalTopicCopy[],
+} as const;
+
+export const ASSESSMENT_COPY = {
+  eyebrow: '02 · Interactive field check',
+  heading: 'Find your first AI workflow in two minutes.',
+  intro:
+    'Answer three quick questions for a practical process fix and safe first AI step right here, with no email gate.',
+  meta: 'Ungated · Runs in browser',
+  step1Legend: 'Step 1 of 3: Which bottleneck drains your week most?',
+  step2Legend: 'Step 2 of 3: How often does this show up?',
+  step3Legend: 'Step 3 of 3: Do you have a consistent routine for it now?',
+  backLabel: 'Back',
+  resetLabel: 'Start over',
+  resultEyebrow: 'Your starting field plan',
+  processHeading: '1. Fix the process first',
+  aiHeading: '2. Where AI helps next',
+  todayHeading: '3. First step today',
+  communityHeading: 'Bring this workflow inside',
+  staticFallbackTitle: 'Clockout 3-step field rule',
+  staticFallbackSummary:
+    '1. Name one weekly admin leak. 2. Set a two-step habit on paper. 3. Use plain-English AI only for repetitive drafting, and review every message yourself.',
+} as const;
+
+export const MEMBERSHIP_COPY = {
+  eyebrow: '03 · Inside the free community',
+  heading: 'What you actually get when you join.',
+  intro:
+    'Inside Clockout Local Business Owners, discussions and guides focus strictly on everyday shop, crew, and office workflows:',
+  previews: [
+    {
+      index: '01',
+      typeLabel: 'Checklist',
+      badge: 'Illustrative example',
+      title: 'Tue / Fri open-estimate check-in',
+      excerpt:
+        '15 min Tue & Fri: quotes older than 3 days get one helpful scope question; Day 7 confirms whether to hold schedule space.',
+    },
+    {
+      index: '02',
+      typeLabel: 'Prompt card',
+      badge: 'Illustrative example',
+      title: 'Rough job notes to customer text',
+      excerpt:
+        '"Turn these rough job notes into a 4-sentence customer text. Keep the price exact, skip sales fluff, and offer Tuesday morning."',
+    },
+    {
+      index: '03',
+      typeLabel: 'Tool rule',
+      badge: 'Illustrative example',
+      title: '2-week test before buying software',
+      excerpt:
+        'Run the habit on paper and test drafting in a free AI chat for two weeks before paying for any monthly AI add-on.',
+    },
+  ] satisfies readonly IllustrativeResourcePreview[],
+  onboardingHeading: 'How joining on Whop works',
+  onboardingDestinationNote:
+    'Official Whop listing: Clockout Local Business Owners',
+  steps: [
+    {
+      stepNumber: '1',
+      title: 'Open Clockout Local Business Owners on Whop',
+      description:
+        'Click any join button to open our Whop page, select Join for free, and sign in or create a free Whop account.',
+    },
+    {
+      stepNumber: '2',
+      title: 'Post one bottleneck (or read quietly)',
+      description:
+        'Share the chore you checked above for plain-English feedback, or browse quietly between jobs with zero mandatory calls.',
+    },
+    {
+      stepNumber: '3',
+      title: 'Put one repeatable fix to work',
+      description:
+        'Test one checklist or prompt in your week and compare notes with Stateline peers.',
+    },
+  ] satisfies readonly MembershipStepCopy[],
+  ctaCardHeading: 'Join free on Whop.',
+  ctaCardBody:
+    '$0 membership, separate from Clockout consulting, with zero obligation.',
+  ctaLabel: 'Join free on Whop',
+  ctaSubnote: 'Clockout Local Business Owners · Leave anytime',
 } as const;
 
 export const FOUNDER_COPY = {
   greeting: "Hey, I'm Donovin Sims",
   roleLine: 'Founder of Clockout · Roscoe, Illinois',
   story:
-    "Before starting Clockout here in Roscoe, I worked in product and operations at Uber and digital product at Walgreens. When AI took off, I watched local business owners get buried under flashy software demos that wouldn't survive five minutes in a real shop or service crew. I started this free community to share what actually works on Monday morning.",
+    "Before starting Clockout here in Roscoe, I worked in product and operations at Uber and digital product at Walgreens. When AI took off, I watched local owners get pitched flashy software demos that wouldn't survive five minutes on a real job schedule. I started this free community so Stateline owners have an honest, pitch-free room to share what actually works.",
   operatingRule: 'Find the bottleneck. Fix the process. Automate the rest.',
-  regionalNote:
-    'Open to independent owners across Roscoe, Rockford, Rockton, Loves Park, Machesney Park, South Beloit, Beloit, Winnebago County, and the greater Stateline area.',
-} as const;
-
-export const TOPICS_COPY = {
-  heading: 'Where practical AI saves local business owners time every week.',
-  intro:
-    "Most independent owners don't fall behind because of the craft or the crew. They fall behind on unpaid admin squeezed into the margins of the day. Here is an illustrative look at how a busy week adds up:",
-  painEquationItems: [
-    { hours: '~2 hrs', task: 'returning missed calls & texts' },
-    { hours: '~3 hrs', task: 'chasing open service estimates' },
-    { hours: '~4 hrs', task: 'typing quotes & emails after dinner' },
-  ] satisfies readonly PainMathItem[],
-  painTotal: '9+ hours of typical weekly admin drag',
-  painConsequence:
-    "Worse, a missed call while you're on a job can send a homeowner straight to the next listing on Google. Here are six practical AI and workflow fixes local service owners start with first:",
-  items: [
-    {
-      index: '01',
-      category: 'Lead speed',
-      title: 'Reply to missed calls before they call your competitor',
-      description:
-        "When you're on a ladder, under a hood, or with a customer, calls hit voicemail. Set up plain-English instant text-backs and intake replies that capture job details right away while you finish your work.",
-    },
-    {
-      index: '02',
-      category: 'Stalled revenue',
-      title: 'Turn quiet estimates into booked jobs without nagging',
-      description:
-        "You spend an hour pricing a residential or commercial job, hit send, and get buried by Thursday's schedule. Build a simple 3-day and 7-day check-in routine with AI-drafted follow-ups that move open quotes forward.",
-    },
-    {
-      index: '03',
-      category: 'Nights & weekends',
-      title: 'Turn quick truck voice notes into clean paperwork',
-      description:
-        'Stop sitting at the kitchen table late at night typing job summaries, scopes of work, and routine emails. Dictate rough notes between stops and turn them into clean, ready-to-review drafts before you pull into your driveway.',
-    },
-    {
-      index: '04',
-      category: 'Repeat questions',
-      title: 'Stop re-typing the same customer answers every week',
-      description:
-        'Pricing ranges, service areas, prep steps, and scheduling windows eat up hours. Build a plain-English reply playbook so you or your office can send accurate, friendly answers in moments instead of rewriting from scratch.',
-    },
-    {
-      index: '05',
-      category: 'Crew & office handoffs',
-      title: 'Get critical steps out of your head and onto paper',
-      description:
-        "If a job stalls whenever you aren't personally watching it, software won't save it yet. Spot the dropped handoff, cut extra steps, and build simple checklists your team actually follows during peak season.",
-    },
-    {
-      index: '06',
-      category: 'Honest tool filter',
-      title: "Skip pricey monthly AI subscriptions you don't need",
-      description:
-        'Fair warning: many AI tools pitched to small businesses are overpriced wrappers around standard models. Learn when a free AI account handles most everyday admin work, and when a simple non-AI tweak beats buying software altogether.',
-    },
-  ] satisfies readonly PracticalTopicCopy[],
-  closingLoop:
-    "You don't need all six at once. Trying to overhaul everything in one weekend is a common reason busy owners quit. Pick one bottleneck below and run it through the 2-minute filter.",
-} as const;
-
-export const ONBOARDING_COPY = {
-  heading: 'Spot your highest-payoff AI fix in two minutes.',
-  intro:
-    "Before you join, run one annoying weekly chore through this three-question filter. It's the exact diagnostic we use inside Clockout before touching a single AI prompt.",
-  worksheetTitle: 'The 3-Question Bottleneck Filter',
-  worksheetSubtitle:
-    'Run one task from this past week through these three questions.',
-  worksheetMeta: '2-minute self-check · No email gate',
-  questions: [
-    {
-      stepNumber: '1',
-      question:
-        'What task steals your evenings or slips through the cracks every week?',
-      guidance:
-        'Pick one repeat chore you dread: chasing sent quotes, typing job notes after hours, answering the same scheduling questions, or sorting invoices.',
-    },
-    {
-      stepNumber: '2',
-      question: 'Where exactly does that task stall out?',
-      guidance:
-        'Pinpoint the friction. Are you digging through old text threads for numbers, staring at a blank screen rewriting emails, or relying on memory at the end of a long day?',
-    },
-    {
-      stepNumber: '3',
-      question: 'What would a lighter, repeatable routine look like this Friday?',
-      guidance:
-        'Keep the target concrete: every 3-day-old estimate gets a helpful check-in before noon, or truck voice notes become a clean customer recap before you head home.',
-    },
-  ] satisfies readonly BottleneckQuestion[],
-  workedExampleTitle:
-    'Illustrative walkthrough: Following up on residential service quotes',
-  workedExample: [
-    {
-      label: '1. The weekly bleed',
-      value:
-        'Sending a handful of repair estimates each week, getting slammed on jobs, and forgetting to check in until the homeowner already hired somebody else.',
-    },
-    {
-      label: '2. Where it stalled',
-      value:
-        'Scrolling back through text threads on Friday afternoon and rewriting "just checking in" messages from scratch.',
-    },
-    {
-      label: '3. The simple fix',
-      value:
-        'A short Tuesday and Friday calendar block paired with a plain-English AI prompt that drafts a friendly follow-up from your quote notes in seconds.',
-    },
-  ] satisfies readonly WorkedExampleEntry[],
-  workedExampleTakeaway:
-    'Notice the order: spot the leak first, set the simple habit second, then let AI handle the repetitive typing. Even recovering one or two quiet estimates can make that routine worth keeping.',
-  timelineHeading: 'What happens the minute you join',
-  timelineIntro:
-    'Built for owners running between jobs, quotes, and family schedules. Zero fluff.',
-  steps: [
-    {
-      stepNumber: '1',
-      title: 'Claim your free login on Whop',
-      description:
-        'Click the button to open Clockout Local Business Owners on Whop and create your free account in about a minute. No credit card wall, no hidden trial clock.',
-    },
-    {
-      stepNumber: '2',
-      title: 'Post your #1 bottleneck (or read quietly first)',
-      description:
-        "Drop the weekly task you just picked to see how we'd break it down, or browse practical workflow examples with other Stateline owners at your own speed.",
-    },
-    {
-      stepNumber: '3',
-      title: 'Put one working fix in place this week',
-      description:
-        'Ask plain-English questions, grab a practical prompt or process checklist that fits your shop, and start taking repetitive busywork off your plate.',
-    },
-  ] satisfies readonly MembershipStepCopy[],
-  cardHeading: 'Bring that first bottleneck inside.',
-  cardBody:
-    'One working workflow fix you actually use every week beats spending evenings sorting through generic AI tutorials.',
-  cardReassurances: [
-    '$0 membership with zero obligation to hire Clockout',
-    'Drop in for a few minutes a week on your own schedule',
-    'Plain-English guidance focused on practical local operations',
-  ],
-  cardCtaLabel: 'Claim your free spot',
-  cardSubnote: 'Instant access on Whop · Leave anytime from your account',
 } as const;
 
 export const AUDIENCE_COPY = {
-  heading: 'Built for Stateline service businesses and independent owners.',
-  intro:
-    'An online business community is only useful if the room stays clean. We keep Clockout Community focused on local and service business owners solving real operational problems.',
+  eyebrow: '04 · Local trust & room standards',
+  heading: 'Built for independent Stateline operators.',
+  intro: 'Useful because the room stays practical, local, and pitch-free.',
   fitHeading: "You'll fit right in if:",
   fitCriteria: [
-    'You own or help run an established local or service business in Rockford, Roscoe, Beloit, or the Stateline.',
-    "You'd rather reclaim hours of weekly admin than chase every shiny new AI app.",
-    'You want plain-English AI implementation steps you can test without writing code.',
-    'You value honest peer conversation with zero sales pitches landing in your inbox.',
+    'You own or help run a local or service business in the Stateline area.',
+    'Your week includes calls, quotes, scheduling, crew handoffs, or evening admin.',
+    'You want plain-English AI steps you can use without writing code.',
+    'You want honest peer conversation without marketers pitching your inbox.',
   ],
-  notFitHeading: 'This is NOT a fit if:',
+  notFitHeading: 'Probably not a fit if:',
   notFitCriteria: [
-    'You want to pitch marketing, SEO, or agency services to other members in the DMs.',
-    'You are chasing "passive income" AI side hustles instead of running a real business.',
-    'You want a magic one-click software button without tightening how your daily work runs.',
+    'You join business groups to pitch marketing, SEO, or agency services in DMs.',
+    'You are chasing "passive income" AI side hustles instead of running a business.',
+    'You want a one-click software miracle without tightening daily habits.',
   ],
-  industriesHeading: 'Built around trades, shops & local services',
-  industries: [
-    'Contractors, HVAC, plumbing & electrical',
-    'Landscaping, cleaning & exterior crews',
-    'Property management & real estate teams',
-    'Auto repair, fabrication & local shops',
-    'Independent clinics & professional practices',
-    'Owner-operated field & office teams',
-  ],
-  localHeading: 'Compare notes with neighbors who know our market.',
-  localBody:
-    "Running a business in Winnebago County or Southern Wisconsin isn't Silicon Valley. Seasonal swings, tight crews, word-of-mouth trust, and showing up on time run the show here. Talking through AI workflows with nearby owners makes it obvious what holds up in the real world.",
   localTowns:
-    'Welcoming owners across Roscoe, Rockford, Rockton, Loves Park, Machesney Park, South Beloit, Beloit, Winnebago County, and the greater Stateline region.',
-  standardsHeading: 'Strict zero-solicitation house rule',
+    'Welcoming trades, service crews, shops, clinics, and independent offices across Roscoe, Rockford, Rockton, Loves Park, Machesney Park, South Beloit, Beloit, and Winnebago County.',
+  standardsHeading: 'Posted house rule: zero solicitation',
   standardsBody:
-    'No cold DMs. No lead-scraping. No posting private customer records or sensitive financials. Just practical workflows, honest tool reviews, and straight answers.',
+    'Our posted rule prohibits cold DMs, lead scraping, and sales pitches, and reminds members never to post private customer records or financials.',
 } as const;
 
 export const FAQ_COPY = {
-  heading: 'Straight answers about Clockout Community.',
-  intro:
-    "If you're skeptical of free online groups, good. Many turn into noisy sales funnels. Here is exactly how ours works.",
+  eyebrow: '05 · Straight answers',
+  heading: 'Questions owners ask before joining.',
+  intro: 'Skeptical of free online groups? Good. Here is how ours works.',
+  showMoreLabel: 'Show all 10 questions (5 more)',
+  showLessLabel: 'Show fewer questions',
   items: [
     {
+      id: 'faq-free-catch',
       question: "What's the catch? Why is Clockout Community free?",
       answer:
-        "There is no catch, no credit card required, and no hidden trial timer. I run Clockout in Roscoe, Illinois, where businesses hire us when they want hands-on operations consulting or custom software. Hosting a genuinely useful, pitch-free AI education community for local owners is how we earn trust across Rockford, Roscoe, Beloit, and the Stateline. Most members simply use the free guidance on their own, and hiring Clockout is never required.",
+        'Free membership is $0 with no hidden trial timer. I run Clockout in Roscoe, Illinois, where businesses hire us when they want hands-on operations consulting or custom software. Hosting a useful, pitch-free AI education community is how we earn trust across the Stateline. Most members simply use the free guidance on their own, and hiring Clockout is never required.',
     },
     {
-      question: "Couldn't I just learn AI for small business from free YouTube videos?",
-      answer:
-        'You could, if you have spare hours to sort through generic videos made by creators who have never dispatched a truck or followed up on a service estimate. Inside Clockout Community, we skip the hype, start with the operational bottleneck eating your week, and focus strictly on what holds up in a local business.',
-    },
-    {
-      question: "I'm not a tech person at all. Will I feel out of place?",
-      answer:
-        'Not at all. Every guide and workflow example is written in plain English for nontechnical business owners who are brand new to AI. If you can type an email or speak a voice note into your phone, you already have every technical skill you need.',
-    },
-    {
+      id: 'faq-business-fit',
       question: 'Will this actually apply to my kind of local or service business?',
       answer:
-        'Yes, if your week includes incoming phone calls, quoting jobs, scheduling, answering repeat customer questions, or catching up on evening paperwork. Those core operational bottlenecks work much the same whether you run HVAC trucks in Rockford, a cleaning crew in Roscoe, an auto shop in Loves Park, or an office in Beloit.',
+        'Yes, if your week includes incoming calls, quoting jobs, scheduling, answering repeat customer questions, or catching up on evening paperwork. Those operational bottlenecks look very similar whether you run HVAC trucks in Rockford, a crew in Roscoe, an auto shop in Loves Park, or a local office in Beloit.',
     },
     {
-      question: 'How much time does the community take each week?',
+      id: 'faq-nontechnical',
+      question: "I'm not a tech person at all. Will I feel out of place?",
       answer:
-        'As little as a few minutes when you have a bottleneck to solve, and zero minutes when your schedule is slammed. There are no mandatory calls or homework assignments. Drop in when you need a practical answer, grab what works, and get back to running your business.',
+        'Not at all. Every example is written in plain English for nontechnical owners who are new to AI. If you can send a text message or record a voice note on your phone, you already have every technical skill required.',
     },
     {
-      question: 'Do I have to pay for expensive AI software?',
+      id: 'faq-whop-signup',
+      question: 'What is Whop, and what happens when I click Join?',
       answer:
-        'No. Many everyday wins, like turning rough job notes into clean summaries or drafting estimate follow-ups, work well on the free versions of standard AI tools. Plenty of times, tightening a simple two-step routine fixes the bottleneck without buying new software at all.',
+        'Whop is the online community platform hosting our discussions and workflow guides outside ad-cluttered social feeds. Clicking any join button opens Clockout Local Business Owners on Whop, where you select Join for free and sign in or create your free Whop account.',
     },
     {
-      question: 'What is Whop, and why is the community hosted there?',
-      answer:
-        "Whop is the online community platform that hosts our discussion threads and guides so you aren't stuck inside an ad-cluttered social feed. Clicking Join free opens Clockout Local Business Owners on Whop, where creating your free login takes about a minute.",
-    },
-    {
-      question: 'Is it safe to share business details when asking questions?',
-      answer:
-        'Keep private customer names, addresses, passwords, financial statements, and confidential bids out of community posts and out of public AI tools. We show you how to describe a workflow in plain, general terms so your customer privacy and business data stay protected.',
-    },
-    {
+      id: 'faq-no-solicitation',
       question: 'Will other members spam my inbox trying to sell me services?',
       answer:
-        'No. Unsolicited sales pitches and cold DMs get removed immediately. We enforce a strict education-first rule so local owners can ask honest questions without getting pitched by marketers.',
+        'Unsolicited sales pitches, lead scraping, and cold DMs violate our posted house rules and are removed when spotted or reported. We keep the community education-first so local owners can ask honest operational questions.',
     },
     {
+      id: 'faq-time',
+      question: 'How much time does the community take each week?',
+      answer:
+        'A few minutes when you have a bottleneck to solve, and zero minutes when your schedule is slammed. There are no mandatory calls or homework assignments. Drop in on your own schedule and get back to work.',
+    },
+    {
+      id: 'faq-software-cost',
+      question: 'Do I have to pay for expensive AI software?',
+      answer:
+        'No. Many everyday wins, like turning rough job notes into clean recaps or drafting estimate check-ins, run on free versions of standard AI tools. Often, tightening a simple two-step checklist solves the issue without new software at all.',
+    },
+    {
+      id: 'faq-why-not-youtube',
+      question: "Couldn't I just learn AI for small business from YouTube?",
+      answer:
+        'You could, if you have spare evenings to sort through generic hype videos made by creators who have never dispatched a crew or followed up on a local estimate. Here we start with the operational bottleneck eating your week and focus on what holds up in a real shop.',
+    },
+    {
+      id: 'faq-data-privacy',
+      question: 'Is it safe to share business details when asking questions?',
+      answer:
+        'Keep private customer names, street addresses, passwords, financial statements, and confidential bids out of community posts and out of public AI tools. We show you how to describe workflows in general terms so customer privacy stays protected.',
+    },
+    {
+      id: 'faq-stay-free',
       question: 'Will this stay free, or turn into a paid membership later?',
       answer:
-        'Clockout may introduce an optional Pro tier down the road for owners who want deeper templates or hands-on workshops. The core community membership is free, and joining commits you to zero future charges.',
+        'Clockout plans to explore an optional Pro tier in the future for owners who want deeper templates or workshops, though it is neither launched nor priced. Core community membership is free, and joining commits you to zero future charges.',
     },
   ] satisfies readonly FaqItemCopy[],
 } as const;
 
 export const FINAL_CTA_COPY = {
-  heading:
-    'Next Friday, the same pile of busywork will still be there. Or you can fix one piece of it this week.',
-  body: 'Pick the one task that cost you an evening or a missed job this week. Bring it inside Clockout Community, grab a plain-English AI fix that fits your schedule, and compare notes with other Stateline business owners.',
+  heading: 'Fix one weekly bottleneck instead of carrying it into next Friday.',
+  body: 'Bring one admin headache inside Clockout Local Business Owners, test a plain-English fix, and compare notes with Stateline peers.',
   ctaLabel: 'Join the community free',
-  frictionReducer:
-    '$0 on Whop · Quick free setup · Zero obligation or sales pitches',
+  frictionReducer: '$0 free membership on Whop · Zero obligation or pitches',
   motto: 'Find the bottleneck. Fix the process. Automate the rest.',
   signoff: 'Hosted by Donovin Sims · Clockout · Roscoe, Illinois',
 } as const;
 
+export const FOOTER_COPY = {
+  description:
+    'Free online AI education community by Clockout in Roscoe, IL, for Rockford, Beloit, and Stateline local business owners.',
+  parentLinkLabel: 'Clockout (clockout.us)',
+  privacyLinkLabel: 'Privacy Policy',
+} as const;
+
 export const STICKY_MOBILE_COPY = {
-  title: 'Stateline AI Community · Free',
-  subtitle: 'Quick signup on Whop · Zero pitches',
+  title: 'AI for Stateline Owners · Free',
+  subtitle: '$0 on Whop · Zero pitches',
   ctaLabel: 'Join free',
 } as const;

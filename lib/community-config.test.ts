@@ -38,7 +38,7 @@ test('buildWhopJoinUrl appends sanitized UTMs to official Whop destination', () 
   );
 });
 
-test('computeStickyCtaVisibility hides while hero CTA is visible, shows mid-page, and stays hidden across Final CTA and Footer', () => {
+test('computeStickyCtaVisibility hides while hero CTA, mid-page CTA, Final CTA, or Footer are active', () => {
   // Initial load: hero CTA still in viewport
   assert.equal(
     computeStickyCtaVisibility({
@@ -49,12 +49,35 @@ test('computeStickyCtaVisibility hides while hero CTA is visible, shows mid-page
     false
   );
 
-  // Scrolled past hero CTA into mid-page sections
+  // Scrolled past hero CTA into mid-page sections with mid CTA still below fold
   assert.equal(
     computeStickyCtaVisibility({
       heroBottom: -120,
+      finalTop: 2200,
+      viewportHeight: 844,
+      midCtaBounds: [{ top: 920, bottom: 1120 }],
+    }),
+    true
+  );
+
+  // Mid-page primary CTA visible on screen -> hide sticky bar to prevent double blue CTAs
+  assert.equal(
+    computeStickyCtaVisibility({
+      heroBottom: -900,
       finalTop: 1400,
       viewportHeight: 844,
+      midCtaBounds: [{ top: 420, bottom: 620 }],
+    }),
+    false
+  );
+
+  // Scrolled past mid-page primary CTA into Audience / FAQ -> show sticky bar again
+  assert.equal(
+    computeStickyCtaVisibility({
+      heroBottom: -1550,
+      finalTop: 950,
+      viewportHeight: 844,
+      midCtaBounds: [{ top: -210, bottom: -10 }],
     }),
     true
   );

@@ -19,10 +19,19 @@ export function StickyMobileCta() {
       rafId = null;
       const heroRect = heroEl.getBoundingClientRect();
       const finalRect = finalEl.getBoundingClientRect();
+      const avoidEls = document.querySelectorAll<HTMLElement>(
+        '[data-sticky-cta-avoid="true"]'
+      );
+      const midCtaBounds = Array.from(avoidEls).map((el) => {
+        const rect = el.getBoundingClientRect();
+        return { top: rect.top, bottom: rect.bottom };
+      });
+
       const nextVisible = computeStickyCtaVisibility({
         heroBottom: heroRect.bottom,
         finalTop: finalRect.top,
         viewportHeight: window.innerHeight,
+        midCtaBounds,
       });
       setIsVisible((prev) => (prev === nextVisible ? prev : nextVisible));
     };
@@ -50,7 +59,7 @@ export function StickyMobileCta() {
       aria-hidden={!isVisible}
       inert={!isVisible ? true : undefined}
       data-visible={isVisible ? 'true' : 'false'}
-      className="sticky-cta-bar fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-default)] bg-[var(--bg-primary)]/96 px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] backdrop-blur-sm md:hidden"
+      className="sticky-cta-bar fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-default)] bg-[var(--surface-page)]/96 px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] backdrop-blur-sm md:hidden"
     >
       <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-3">
         <div className="min-w-0">

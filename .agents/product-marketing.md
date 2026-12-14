@@ -21,9 +21,9 @@ Time-constrained, independent local owners with real customers, an existing oper
 
 1. Lead with useful operational outcomes, not AI features or networking.
 2. Explain the mechanism: find bottleneck, fix process, automate remaining repetition.
-3. Establish relevance through authentic local founder credibility and recognizable examples.
-4. Offer immediate ungated value through the three-question exercise; show a clearly illustrative walkthrough.
-5. Address objections, show who fits, then consistently invite free Whop membership.
+3. Establish relevance through authentic local founder credibility and recognizable examples (a compact trust signal in the hero plus the full founder note in the audience/trust section).
+4. Offer immediate ungated value through the browser-only three-step bottleneck assessment ([lib/bottleneck-assessment.ts](../lib/bottleneck-assessment.ts)) and clearly labeled illustrative workflow examples in the hero and community preview.
+5. Address objections transparently (without unverified checkout promises or unsupported weekly hour totals), show who fits, then consistently invite free Whop membership.
 
 Founder facts supplied by owner and existing project context: Donovin Sims founded Clockout in Roscoe; previous product and operations work at Uber, digital product work at Walgreens, and Division I baseball at NIU. Do not invent tenure, titles, client results, endorsements or local member interviews. Founder anecdotes need owner confirmation before new publication.
 

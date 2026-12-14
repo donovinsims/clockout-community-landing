@@ -123,15 +123,23 @@ export function buildWhopJoinUrl(search?: string): string {
   }
 }
 
+export interface ViewportVerticalBounds {
+  top: number;
+  bottom: number;
+}
+
 export interface StickyCtaGeometry {
   heroBottom: number;
   finalTop: number;
   viewportHeight: number;
+  midCtaBounds?: readonly ViewportVerticalBounds[];
 }
 
 /**
  * Pure visibility predicate for the mobile sticky CTA.
  * - Shows only after the hero CTA sentinel has scrolled completely above the viewport (`heroBottom < 0`).
+ * - Hides whenever an in-page primary CTA sentinel is visible within the active viewport (`top < viewportHeight * 0.96 && bottom > 8`)
+ *   so mobile visitors never see two competing primary cobalt CTAs stacked on screen.
  * - Hides once the Final CTA enters the lower 92% of the viewport (`finalTop <= viewportHeight * 0.92`)
  *   AND stays hidden even if the visitor scrolls further down into the footer (`finalTop < 0`).
  */
@@ -139,9 +147,17 @@ export function computeStickyCtaVisibility({
   heroBottom,
   finalTop,
   viewportHeight,
+  midCtaBounds = [],
 }: StickyCtaGeometry): boolean {
   if (viewportHeight <= 0) return false;
   const heroPassed = heroBottom < 0;
+  if (!heroPassed) return false;
+
   const finalOrFooterReached = finalTop <= viewportHeight * 0.92;
-  return heroPassed && !finalOrFooterReached;
+  if (finalOrFooterReached) return false;
+
+  const midCtaVisible = midCtaBounds.some(
+    (rect) => rect.top < viewportHeight * 0.96 && rect.bottom > 8
+  );
+  return !midCtaVisible;
 }

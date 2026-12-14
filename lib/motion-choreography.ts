@@ -98,13 +98,20 @@ export interface SectionBounds {
 /**
  * Deterministic scroll-spy helper for desktop header wayfinding.
  * Returns the ID of the section currently spanning or most recently passed
- * the viewport trigger line, or null when the visitor is still in the hero.
+ * the viewport trigger line, or null when the visitor is above the first
+ * tracked section (Hero) or has scrolled below the last tracked section
+ * (into Final CTA or Footer).
  */
 export function resolveActiveSectionId(
   sections: readonly SectionBounds[],
   triggerLineY: number
 ): string | null {
   if (sections.length === 0) return null;
+
+  const lastSection = sections[sections.length - 1];
+  if (lastSection && lastSection.bottom <= triggerLineY) {
+    return null;
+  }
 
   let activeId: string | null = null;
   for (const section of sections) {

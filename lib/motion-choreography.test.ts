@@ -75,12 +75,13 @@ test('resolveFaqDisclosureAction preserves native reduced-motion and interruptib
   );
 });
 
-test('resolveActiveSectionId returns null above sections and tracks active section cleanly', () => {
+test('resolveActiveSectionId returns null in Hero, tracks all 5 sections, and clears to null in Final CTA and Footer', () => {
   const sections = [
-    { id: 'topics', top: 640, bottom: 1400 },
-    { id: 'inside', top: 1400, bottom: 2300 },
-    { id: 'who-its-for', top: 2300, bottom: 3000 },
-    { id: 'faq', top: 3000, bottom: 3900 },
+    { id: 'topics', top: 640, bottom: 1350 },
+    { id: 'inside', top: 1350, bottom: 2050 },
+    { id: 'membership', top: 2050, bottom: 2800 },
+    { id: 'who-its-for', top: 2800, bottom: 3450 },
+    { id: 'faq', top: 3450, bottom: 4200 },
   ];
 
   // Still in hero (trigger line 220px is above #topics at 640px)
@@ -95,21 +96,30 @@ test('resolveActiveSectionId returns null above sections and tracks active secti
     'topics'
   );
 
-  // Scrolled into #inside
+  // Scrolled into #membership
   assert.equal(
     resolveActiveSectionId(
-      sections.map((s) => ({ ...s, top: s.top - 1300, bottom: s.bottom - 1300 })),
+      sections.map((s) => ({ ...s, top: s.top - 1950, bottom: s.bottom - 1950 })),
       220
     ),
-    'inside'
+    'membership'
   );
 
   // Scrolled into #faq
   assert.equal(
     resolveActiveSectionId(
-      sections.map((s) => ({ ...s, top: s.top - 2950, bottom: s.bottom - 2950 })),
+      sections.map((s) => ({ ...s, top: s.top - 3400, bottom: s.bottom - 3400 })),
       220
     ),
     'faq'
+  );
+
+  // Scrolled past #faq bottom into Final CTA / Footer -> clears active section
+  assert.equal(
+    resolveActiveSectionId(
+      sections.map((s) => ({ ...s, top: s.top - 4100, bottom: s.bottom - 4100 })),
+      220
+    ),
+    null
   );
 });

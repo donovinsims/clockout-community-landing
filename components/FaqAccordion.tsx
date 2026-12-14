@@ -10,6 +10,9 @@ import {
 
 interface FaqAccordionProps {
   items: readonly FaqItemCopy[];
+  initialVisibleCount?: number;
+  showMoreLabel: string;
+  showLessLabel: string;
 }
 
 interface PendingAnimation {
@@ -19,20 +22,26 @@ interface PendingAnimation {
 }
 
 /**
- * Progressively enhanced native <details>/<summary> FAQ accordion.
- * - Without JavaScript: renders native HTML disclosure elements (Question 1 open,
- *   all 10 answers in SSR HTML, native keyboard Enter/Space and screen-reader semantics).
- * - With JavaScript (standard motion): adds smooth, interruptible 0fr <-> 1fr
- *   grid-track height transitions and subtle opacity/blur settle (transitions.dev 21-accordion).
- * - Under prefers-reduced-motion: delegates immediately to native <details> toggling.
+ * Progressively enhanced, zero-CLS native <details>/<summary> FAQ accordion.
+ * - All 10 FAQ items exist in initial SSR HTML and start collapsed for zero hydration shift.
+ * - Top 5 highest-intent objections render immediately; questions 6-10 live inside a native
+ *   outer <details class="faq-more-group"> so expanding works 100% with or without JavaScript.
+ * - Hash links targeting any `#faq-*` item (including items 6-10) automatically open the outer
+ *   group and the target question.
  */
-export function FaqAccordion({ items }: FaqAccordionProps) {
+export function FaqAccordion({
+  items,
+  initialVisibleCount = 5,
+  showMoreLabel,
+  showLessLabel,
+}: FaqAccordionProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const pendingRef = useRef<Map<number, PendingAnimation>>(new Map());
-  const openingRef = useRef<Set<number>>(new Set());
+  const moreGroupRef = useRef<HTMLDetailsElement | null>(null);
+  const pendingRef = useRef<Map<string, PendingAnimation>>(new Map());
+  const openingRef = useRef<Set<string>>(new Set());
 
-  const clearPending = (idx: number) => {
-    const pending = pendingRef.current.get(idx);
+  const clearPending = (id: string) => {
+    const pending = pendingRef.current.get(id);
     if (!pending) return;
     if (pending.rafId !== undefined) {
       window.cancelAnimationFrame(pending.rafId);
@@ -41,7 +50,7 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
       window.clearTimeout(pending.closeTimer);
     }
     pending.cleanupListener?.();
-    pendingRef.current.delete(idx);
+    pendingRef.current.delete(id);
   };
 
   useEffect(() => {
@@ -50,10 +59,31 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
 
     container.dataset.enhanced = 'true';
 
+    const openFromHash = () => {
+      const rawHash = window.location.hash.replace(/^#/, '');
+      if (!rawHash) return;
+      const target = container.querySelector<HTMLDetailsElement>(
+        `details.faq-item#${CSS.escape(rawHash)}`
+      );
+      if (!target) return;
+
+      const moreGroup = moreGroupRef.current;
+      if (moreGroup && moreGroup.contains(target) && !moreGroup.open) {
+        moreGroup.open = true;
+      }
+
+      target.open = true;
+      target.dataset.expanded = 'true';
+    };
+
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+
     const pendingMap = pendingRef.current;
     const openingSet = openingRef.current;
 
     return () => {
+      window.removeEventListener('hashchange', openFromHash);
       for (const [, pending] of pendingMap) {
         if (pending.rafId !== undefined) {
           window.cancelAnimationFrame(pending.rafId);
@@ -71,7 +101,7 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
 
   const handleSummaryClick = (
     event: MouseEvent<HTMLElement>,
-    idx: number
+    id: string
   ) => {
     const details = event.currentTarget.parentElement as HTMLDetailsElement | null;
     if (!details) return;
@@ -87,44 +117,44 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
     });
 
     if (action === 'native') {
-      clearPending(idx);
-      openingRef.current.delete(idx);
+      clearPending(id);
+      openingRef.current.delete(id);
       return;
     }
 
     event.preventDefault();
-    clearPending(idx);
+    clearPending(id);
 
     if (action === 'resume-open') {
-      openingRef.current.delete(idx);
+      openingRef.current.delete(id);
       details.dataset.expanded = 'true';
       return;
     }
 
     if (action === 'open-from-closed') {
-      openingRef.current.add(idx);
+      openingRef.current.add(id);
       details.dataset.expanded = 'false';
       details.open = true;
 
       const raf1 = window.requestAnimationFrame(() => {
         const raf2 = window.requestAnimationFrame(() => {
-          openingRef.current.delete(idx);
-          pendingRef.current.delete(idx);
+          openingRef.current.delete(id);
+          pendingRef.current.delete(id);
           details.dataset.expanded = 'true';
         });
-        pendingRef.current.set(idx, { rafId: raf2 });
+        pendingRef.current.set(id, { rafId: raf2 });
       });
-      pendingRef.current.set(idx, { rafId: raf1 });
+      pendingRef.current.set(id, { rafId: raf1 });
       return;
     }
 
     // action === 'close'
-    openingRef.current.delete(idx);
+    openingRef.current.delete(id);
     details.dataset.expanded = 'false';
 
     const panel = details.querySelector<HTMLElement>('.faq-panel');
     const finalizeClose = () => {
-      clearPending(idx);
+      clearPending(id);
       if (details.dataset.expanded === 'false') {
         details.open = false;
       }
@@ -145,7 +175,7 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
       MOTION_BUDGET_MS.accordion + 70
     );
 
-    pendingRef.current.set(idx, {
+    pendingRef.current.set(id, {
       closeTimer,
       cleanupListener: panel
         ? () => panel.removeEventListener('transitionend', onTransitionEnd)
@@ -155,49 +185,73 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
 
   const handleNativeToggle = (
     event: SyntheticEvent<HTMLDetailsElement>,
-    idx: number
+    id: string
   ) => {
-    if (openingRef.current.has(idx)) return;
+    if (openingRef.current.has(id)) return;
     const details = event.currentTarget;
     details.dataset.expanded = details.open ? 'true' : 'false';
   };
+
+  const primaryItems = items.slice(0, initialVisibleCount);
+  const additionalItems = items.slice(initialVisibleCount);
+
+  const renderFaqItem = (item: FaqItemCopy) => (
+    <details
+      key={item.id}
+      id={item.id}
+      data-expanded="false"
+      onToggle={(event) => handleNativeToggle(event, item.id)}
+      className="faq-item scroll-mt-24 border-b border-[var(--border-subtle)]"
+    >
+      <summary
+        onClick={(event) => handleSummaryClick(event, item.id)}
+        className="faq-trigger -mx-2.5 flex min-h-[56px] cursor-pointer items-center justify-between gap-5 rounded-md px-2.5 py-3.5 text-left text-[1rem] font-semibold leading-snug text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] sm:text-[1.03125rem]"
+      >
+        <span>{item.question}</span>
+        <ChevronDown
+          size={19}
+          strokeWidth={1.75}
+          absoluteStrokeWidth
+          aria-hidden="true"
+          className="faq-chevron shrink-0 text-[var(--text-tertiary)]"
+        />
+      </summary>
+
+      <div className="faq-panel">
+        <div className="faq-panel-inner">
+          <div className="pb-5 pr-6 text-[0.9375rem] leading-[1.62] text-[var(--text-secondary)] text-pretty sm:pr-10">
+            <p>{item.answer}</p>
+          </div>
+        </div>
+      </div>
+    </details>
+  );
 
   return (
     <div
       ref={containerRef}
       className="faq-accordion border-t border-[var(--border-default)] lg:col-span-8"
     >
-      {items.map((item, idx) => (
-        <details
-          key={item.question}
-          open={idx === 0}
-          data-expanded={idx === 0 ? 'true' : 'false'}
-          onToggle={(event) => handleNativeToggle(event, idx)}
-          className="faq-item border-b border-[var(--border-subtle)]"
-        >
-          <summary
-            onClick={(event) => handleSummaryClick(event, idx)}
-            className="faq-trigger -mx-2.5 flex min-h-[58px] cursor-pointer items-center justify-between gap-5 rounded-md px-2.5 py-4 text-left text-[1.03125rem] font-semibold leading-snug text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action-primary)] sm:text-[1.0625rem]"
-          >
-            <span>{item.question}</span>
+      {primaryItems.map(renderFaqItem)}
+
+      {additionalItems.length > 0 && (
+        <details ref={moreGroupRef} className="faq-more-group">
+          <summary className="faq-more-summary mt-4 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2 text-[0.875rem] font-semibold whitespace-nowrap shrink-0 text-[var(--text-primary)] hover:border-[var(--border-active)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]">
+            <span className="faq-more-text">{showMoreLabel}</span>
+            <span className="faq-less-text">{showLessLabel}</span>
             <ChevronDown
-              size={20}
-              strokeWidth={1.75}
-              absoluteStrokeWidth
+              size={16}
+              strokeWidth={2}
               aria-hidden="true"
-              className="faq-chevron shrink-0 text-[var(--text-tertiary)]"
+              className="faq-chevron faq-more-chevron shrink-0 text-[var(--text-tertiary)]"
             />
           </summary>
 
-          <div className="faq-panel">
-            <div className="faq-panel-inner">
-              <div className="pb-5 pr-6 text-[0.9375rem] leading-[1.64] text-[var(--text-secondary)] text-pretty sm:pr-10 sm:text-[1rem]">
-                <p>{item.answer}</p>
-              </div>
-            </div>
+          <div className="mt-3 border-t border-[var(--border-subtle)]">
+            {additionalItems.map(renderFaqItem)}
           </div>
         </details>
-      ))}
+      )}
     </div>
   );
 }

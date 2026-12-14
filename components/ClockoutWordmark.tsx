@@ -12,7 +12,7 @@ export function ClockoutWordmark({
 }: ClockoutWordmarkProps) {
   return (
     <span
-      className={`inline-flex items-center gap-2 whitespace-nowrap shrink-0 font-semibold tracking-[-0.02em] text-[var(--text-primary)] ${className}`}
+      className={`inline-flex items-center gap-2 whitespace-nowrap shrink-0 text-[var(--text-primary)] ${className}`}
     >
       <Image
         src={clockoutMark}
@@ -24,7 +24,9 @@ export function ClockoutWordmark({
         referrerPolicy="no-referrer"
         className="h-[22px] w-[22px] shrink-0"
       />
-      <span className="text-[1.125rem] leading-none">clockout</span>
+      <span className="font-display text-[1.3125rem] font-normal leading-none tracking-[-0.03em] sm:text-[1.4375rem]">
+        clockout
+      </span>
     </span>
   );
 }

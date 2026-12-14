@@ -1,13 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { TOPIC_TO_PROBLEM_MAP } from './bottleneck-assessment';
 import {
+  ASSESSMENT_COPY,
   AUDIENCE_COPY,
   FAQ_COPY,
   FINAL_CTA_COPY,
+  FOOTER_COPY,
   FOUNDER_COPY,
   HEADER_COPY,
   HERO_COPY,
-  ONBOARDING_COPY,
+  MEMBERSHIP_COPY,
   SEO_COPY,
   STICKY_MOBILE_COPY,
   TOPICS_COPY,
@@ -22,16 +25,22 @@ function collectStrings(node: unknown): string[] {
   return [];
 }
 
+function countWords(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
 const ALL_COPY_STRINGS = collectStrings([
   SEO_COPY,
   HEADER_COPY,
   HERO_COPY,
-  FOUNDER_COPY,
   TOPICS_COPY,
-  ONBOARDING_COPY,
+  ASSESSMENT_COPY,
+  MEMBERSHIP_COPY,
+  FOUNDER_COPY,
   AUDIENCE_COPY,
   FAQ_COPY,
   FINAL_CTA_COPY,
+  FOOTER_COPY,
   STICKY_MOBILE_COPY,
 ]);
 
@@ -57,6 +66,9 @@ const BANNED_AI_TELLS = [
   'streamline',
   'empower',
   'elevate',
+  'seamless',
+  'synergy',
+  'transformative',
   "in today's fast-paced world",
   'without further ado',
   'take your business to the next level',
@@ -65,7 +77,10 @@ const BANNED_AI_TELLS = [
 test('landing page copy contains zero banned AI-tell buzzwords or phrases', () => {
   const fullText = ALL_COPY_STRINGS.join('\n').toLowerCase();
   for (const banned of BANNED_AI_TELLS) {
-    const pattern = new RegExp(`\\b${banned.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+    const pattern = new RegExp(
+      `\\b${banned.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`,
+      'i'
+    );
     assert.equal(
       pattern.test(fullText),
       false,
@@ -84,7 +99,19 @@ test('landing page copy avoids em-dash punctuation tells entirely', () => {
   }
 });
 
-test('founder credibility uses authentic first-person direct-response voice', () => {
+test('hero and founder copy meet strict length, illustrative labeling, and first-person rules', () => {
+  const heroSubWords = countWords(HERO_COPY.subheadline);
+  assert.ok(
+    heroSubWords >= 30 && heroSubWords <= 45,
+    `Hero subheadline (${heroSubWords} words) must stay within 30-45 words`
+  );
+  assert.ok(
+    /illustrative/i.test(HERO_COPY.workflowDemo.badge),
+    'Hero workflow demo must be explicitly labeled illustrative'
+  );
+  assert.equal(HERO_COPY.workflowDemo.stages.length, 3);
+  assert.equal(HERO_COPY.differentiators.length, 3);
+
   assert.ok(
     /\bI'm Donovin Sims\b/.test(FOUNDER_COPY.greeting),
     'Founder greeting should introduce Donovin in first person'
@@ -93,30 +120,65 @@ test('founder credibility uses authentic first-person direct-response voice', ()
     /\bI started this free community\b/.test(FOUNDER_COPY.story),
     'Founder story should speak directly in first person ("I")'
   );
+  const founderStoryWords = countWords(FOUNDER_COPY.story);
+  assert.ok(
+    founderStoryWords >= 50 && founderStoryWords <= 75,
+    `Founder story (${founderStoryWords} words) must stay within 50-75 words`
+  );
 });
 
-test('topics section quantifies weekly operational pain with concrete hour breakdown', () => {
-  assert.equal(TOPICS_COPY.painEquationItems.length, 3);
-  assert.ok(
-    /\d+\+?\s*hours/i.test(TOPICS_COPY.painTotal),
-    'Pain equation must sum to a concrete weekly hours total'
-  );
+test('topics section covers 6 concise operational problems without unsupported weekly hour-loss claims', () => {
   assert.equal(TOPICS_COPY.items.length, 6);
+  const topicsText = collectStrings(TOPICS_COPY).join(' ');
+  assert.equal(
+    /~\d+\s*hrs|\b9\+\s*hours\b/i.test(topicsText),
+    false,
+    'Topics copy must not make unsupported typical weekly hour-loss assertions'
+  );
+
+  for (const item of TOPICS_COPY.items) {
+    assert.equal(
+      item.problemId,
+      TOPIC_TO_PROBLEM_MAP[item.index],
+      `Topic ${item.index} must map 1:1 to its assessment problem ID`
+    );
+    const words = countWords(item.description);
+    assert.ok(
+      words >= 15 && words <= 25,
+      `Topic ${item.index} description (${words} words) must stay within 15-25 words`
+    );
+  }
 });
 
-test('audience section includes both positive fit criteria and velvet-rope disqualification criteria', () => {
-  assert.ok(AUDIENCE_COPY.fitCriteria.length >= 4);
+test('membership previews carry explicit illustrative labels and honest Whop handoff details', () => {
+  assert.equal(MEMBERSHIP_COPY.previews.length, 3);
+  for (const preview of MEMBERSHIP_COPY.previews) {
+    assert.ok(
+      /illustrative/i.test(preview.badge),
+      `Membership preview "${preview.title}" must carry an explicit illustrative badge`
+    );
+  }
+  assert.equal(MEMBERSHIP_COPY.steps.length, 3);
   assert.ok(
-    AUDIENCE_COPY.notFitCriteria.length >= 3,
-    'Disqualification section must pre-filter bad-fit visitors (velvet-rope principle)'
+    MEMBERSHIP_COPY.steps[0].title.includes('Clockout Local Business Owners'),
+    'Whop onboarding must prepare visitors for the official Whop listing name'
   );
 });
 
-test('primary CTAs are benefit-oriented and paired with concrete friction reducers', () => {
+test('audience fit, CTAs, and 10 stable-ID FAQs preserve conversion and honesty invariants', () => {
+  assert.ok(AUDIENCE_COPY.fitCriteria.length >= 4);
+  assert.ok(AUDIENCE_COPY.notFitCriteria.length >= 3);
+
   assert.notEqual(HERO_COPY.primaryCtaLabel.toLowerCase(), 'sign up');
   assert.notEqual(HERO_COPY.primaryCtaLabel.toLowerCase(), 'learn more');
   assert.ok(HERO_COPY.frictionReducer.includes('$0'));
   assert.ok(HERO_COPY.frictionReducer.includes('Whop'));
   assert.ok(FINAL_CTA_COPY.frictionReducer.includes('$0'));
+
   assert.equal(FAQ_COPY.items.length, 10);
+  const faqIds = FAQ_COPY.items.map((item) => item.id);
+  assert.equal(new Set(faqIds).size, 10);
+  for (const id of faqIds) {
+    assert.ok(/^faq-[a-z0-9-]+$/.test(id), `Invalid FAQ anchor id "${id}"`);
+  }
 });
