@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+
+# Next.js & build artifacts
+.next/
+.next-dev/
+out/
+build/
+dist/
+*.tsbuildinfo
+.vercel/
+
+# Temporary review, browser automation & AI Studio artifacts
+.aistudio/
+.playwright-cli/
+playwright-report/
+test-results/
+public/assets/aistudio/
+
+# Local environment & secret files
+.env
+.env*
+!.env.example
+*.pem
+*.key
+*credentials*.json
+service-account*.json
+
+# Test coverage, logs & OS files
+coverage/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.DS_Store
+Thumbs.db
+

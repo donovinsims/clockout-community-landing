@@ -1,0 +1,6 @@
+{
+  "name": "Clockout | AI for Stateline Business Owners",
+  "description": "Free online AI education community by Clockout for local business owners in Rockford, Roscoe, and the greater Stateline area.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
