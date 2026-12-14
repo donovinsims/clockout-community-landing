@@ -16,7 +16,7 @@ subjective_editorial_score: 65/70
 
 ## Evidence and status
 
-This is a historical December 13 editorial audit. The control is present in [landing-copy.ts](../../lib/landing-copy.ts) at the reviewed commit; rendered preview could not be retrieved. No permanent production URL has been approved or verified. The earlier baseline is historical; B/C and headline alternatives are proposals, not implemented or approved variants. The 39/70 and 65/70 scores are subjective editorial judgments, not measured usability, conversion or customer research. Historical language and numerical projections below are retained for context, not approved factual claims. No experiment results or verified conversion baseline are available. See [marketing claim gate](../../.agents/product-marketing.md).
+This is a historical December 13 editorial audit snapshot; current executable copy in [landing-copy.ts](../../lib/landing-copy.ts) has since been refined for editorial field-guide conciseness and stricter claim verification. No permanent production URL has been approved or verified. The earlier baseline is historical; B/C and headline alternatives are proposals, not implemented or approved variants. The 39/70 and 65/70 scores are subjective editorial judgments, not measured usability, conversion or customer research. Historical language and numerical projections below are retained for context, not approved factual claims. No experiment results or verified conversion baseline are available. See [marketing claim gate](../../.agents/product-marketing.md).
 
 ## 1. Baseline Copy Audit Scorecard (Before Rewrite)
 

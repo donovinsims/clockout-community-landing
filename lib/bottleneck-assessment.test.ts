@@ -4,9 +4,11 @@ import {
   ASSESSMENT_FREQUENCIES,
   ASSESSMENT_MATURITIES,
   ASSESSMENT_PROBLEMS,
+  INITIAL_ASSESSMENT_FLOW_STATE,
   TOPIC_TO_PROBLEM_MAP,
   buildAssessmentRecommendation,
   resolveTopicToProblemId,
+  transitionAssessmentState,
 } from './bottleneck-assessment';
 
 test('all 6 operational topics map 1:1 to distinct assessment problems', () => {
@@ -23,7 +25,7 @@ test('all 6 operational topics map 1:1 to distinct assessment problems', () => {
   assert.equal(resolveTopicToProblemId('99'), null);
 });
 
-test('recommendations vary meaningfully across process maturity and frequency without fake scores', () => {
+test('recommendations vary meaningfully across process maturity and frequency without fake scores or guaranteed outcomes', () => {
   for (const problem of ASSESSMENT_PROBLEMS) {
     const adHocDaily = buildAssessmentRecommendation({
       problemId: problem.id,
@@ -54,7 +56,6 @@ test('recommendations vary meaningfully across process maturity and frequency wi
     assert.notEqual(adHocDaily.priorityLevel, adHocOccasional.priorityLevel);
   }
 
-  // Sweep all 54 combinations for zero em-dashes, zero fake diagnostic scores, and non-empty fields
   for (const problem of ASSESSMENT_PROBLEMS) {
     for (const freq of ASSESSMENT_FREQUENCIES) {
       for (const mat of ASSESSMENT_MATURITIES) {
@@ -71,6 +72,7 @@ test('recommendations vary meaningfully across process maturity and frequency wi
           rec.aiAssist,
           rec.firstStepToday,
           rec.communityNextStep,
+          ...(rec.privacyNote ? [rec.privacyNote] : []),
         ];
         for (const text of fields) {
           assert.ok(text.trim().length > 10);
@@ -84,8 +86,151 @@ test('recommendations vary meaningfully across process maturity and frequency wi
             false,
             `Recommendation must not invent diagnostic scores or ROI claims: "${text}"`
           );
+          assert.equal(
+            /pay off right away|fast AI drafting win|Strong weekly time-saver/i.test(
+              text
+            ),
+            false,
+            `Recommendation must avoid guaranteed payoff phrasing: "${text}"`
+          );
         }
       }
     }
   }
+});
+
+test('privacy-sensitive scenarios include explicit contextual privacy reminders', () => {
+  const privacySensitiveProblems = [
+    'missed_calls',
+    'quiet_estimates',
+    'evening_paperwork',
+    'repeat_questions',
+    'team_handoffs',
+  ] as const;
+
+  for (const problemId of privacySensitiveProblems) {
+    const rec = buildAssessmentRecommendation({
+      problemId,
+      frequencyId: 'most_days',
+      maturityId: 'inconsistent',
+    });
+    assert.ok(
+      rec.privacyNote && /privacy/i.test(rec.privacyNote),
+      `Expected contextual privacy note for scenario "${problemId}"`
+    );
+  }
+});
+
+test('maturity shortLabel accurately represents ad-hoc and inconsistent choices without saying Routine set', () => {
+  const shortLabels = ASSESSMENT_MATURITIES.map((m) => m.shortLabel);
+  assert.equal(shortLabels.includes('Routine set'), false);
+  assert.deepEqual(shortLabels, [
+    'No set routine',
+    'Inconsistent routine',
+    'Consistent, slow',
+  ]);
+});
+
+test('transitionAssessmentState clears dependent answers when switching to a different problem and preserves them for the same problem', () => {
+  let state = INITIAL_ASSESSMENT_FLOW_STATE;
+
+  // Complete assessment for missed_calls
+  state = transitionAssessmentState(state, {
+    type: 'select_problem',
+    problemId: 'missed_calls',
+  });
+  assert.deepEqual(state, {
+    problemId: 'missed_calls',
+    frequencyId: null,
+    maturityId: null,
+    activeStage: 2,
+  });
+
+  state = transitionAssessmentState(state, {
+    type: 'select_frequency',
+    frequencyId: 'most_days',
+  });
+  assert.equal(state.activeStage, 3);
+  assert.equal(state.frequencyId, 'most_days');
+
+  state = transitionAssessmentState(state, {
+    type: 'select_maturity',
+    maturityId: 'inconsistent',
+  });
+  assert.equal(state.activeStage, 'result');
+  assert.equal(state.maturityId, 'inconsistent');
+
+  // Re-selecting the SAME problem preserves completed answers and keeps result coherent
+  const sameProblemState = transitionAssessmentState(state, {
+    type: 'select_problem',
+    problemId: 'missed_calls',
+  });
+  assert.deepEqual(sameProblemState, {
+    problemId: 'missed_calls',
+    frequencyId: 'most_days',
+    maturityId: 'inconsistent',
+    activeStage: 'result',
+  });
+
+  // Selecting a DIFFERENT problem resets frequencyId and maturityId and advances to Step 2
+  const differentProblemState = transitionAssessmentState(state, {
+    type: 'select_problem',
+    problemId: 'evening_paperwork',
+  });
+  assert.deepEqual(differentProblemState, {
+    problemId: 'evening_paperwork',
+    frequencyId: null,
+    maturityId: null,
+    activeStage: 2,
+  });
+});
+
+test('transitionAssessmentState preserves valid independent answers during frequency/maturity edits, back, breadcrumb jumps, and reset', () => {
+  let state = transitionAssessmentState(INITIAL_ASSESSMENT_FLOW_STATE, {
+    type: 'select_problem',
+    problemId: 'quiet_estimates',
+  });
+  state = transitionAssessmentState(state, {
+    type: 'select_frequency',
+    frequencyId: 'most_days',
+  });
+  state = transitionAssessmentState(state, {
+    type: 'select_maturity',
+    maturityId: 'ad_hoc',
+  });
+  assert.equal(state.activeStage, 'result');
+
+  // Jump via breadcrumb to Step 2 and edit frequency -> preserves maturity and returns to recalculated result
+  state = transitionAssessmentState(state, { type: 'go_to_stage', stage: 2 });
+  assert.equal(state.activeStage, 2);
+  state = transitionAssessmentState(state, {
+    type: 'select_frequency',
+    frequencyId: 'occasionally',
+  });
+  assert.deepEqual(state, {
+    problemId: 'quiet_estimates',
+    frequencyId: 'occasionally',
+    maturityId: 'ad_hoc',
+    activeStage: 'result',
+  });
+
+  // Back walks result -> 3 -> 2 -> 1 cleanly without losing selections
+  state = transitionAssessmentState(state, { type: 'back' });
+  assert.equal(state.activeStage, 3);
+  state = transitionAssessmentState(state, { type: 'back' });
+  assert.equal(state.activeStage, 2);
+  state = transitionAssessmentState(state, { type: 'back' });
+  assert.equal(state.activeStage, 1);
+  assert.equal(state.problemId, 'quiet_estimates');
+
+  // Reset clears everything back to initial state
+  state = transitionAssessmentState(state, { type: 'reset' });
+  assert.deepEqual(state, INITIAL_ASSESSMENT_FLOW_STATE);
+
+  // Guard: cannot jump to stage 2 or 3 when prerequisites are unset
+  assert.equal(
+    transitionAssessmentState(state, { type: 'go_to_stage', stage: 3 })
+      .activeStage,
+    1
+  );
 });

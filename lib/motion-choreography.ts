@@ -95,18 +95,33 @@ export interface SectionBounds {
   bottom: number;
 }
 
+export interface ScrollSpyOptions {
+  trailingSectionTop?: number;
+  trailingClearLineY?: number;
+}
+
 /**
  * Deterministic scroll-spy helper for desktop header wayfinding.
  * Returns the ID of the section currently spanning or most recently passed
  * the viewport trigger line, or null when the visitor is above the first
  * tracked section (Hero) or has scrolled below the last tracked section
- * (into Final CTA or Footer).
+ * (into Final CTA or Footer, including on tall desktop monitors where
+ * Final CTA + Footer combined height is shorter than the viewport).
  */
 export function resolveActiveSectionId(
   sections: readonly SectionBounds[],
-  triggerLineY: number
+  triggerLineY: number,
+  options?: ScrollSpyOptions
 ): string | null {
   if (sections.length === 0) return null;
+
+  if (
+    options?.trailingSectionTop !== undefined &&
+    options?.trailingClearLineY !== undefined &&
+    options.trailingSectionTop <= options.trailingClearLineY
+  ) {
+    return null;
+  }
 
   const lastSection = sections[sections.length - 1];
   if (lastSection && lastSection.bottom <= triggerLineY) {

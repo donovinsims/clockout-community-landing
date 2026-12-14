@@ -13,12 +13,9 @@ export function AudienceSection() {
     >
       <SectionContainer>
         <EditorialReveal className="max-w-[680px]">
-          <p className="text-[0.8125rem] font-semibold tracking-[0.01em] text-[var(--action-primary)]">
-            {AUDIENCE_COPY.eyebrow}
-          </p>
           <h2
             id="audience-heading"
-            className="font-display mt-2 text-[1.75rem] font-medium leading-[1.13] tracking-[-0.025em] text-[var(--text-primary)] text-balance sm:text-[2.125rem] lg:text-[2.375rem]"
+            className="font-display text-[1.75rem] font-medium leading-[1.13] tracking-[-0.025em] text-[var(--text-primary)] text-balance sm:text-[2.125rem] lg:text-[2.375rem]"
           >
             {AUDIENCE_COPY.heading}
           </h2>
@@ -27,7 +24,7 @@ export function AudienceSection() {
           </p>
         </EditorialReveal>
 
-        <EditorialReveal delayMs={50}>
+        <EditorialReveal delayMs={40}>
           <div className="mt-9 grid grid-cols-1 gap-8 lg:mt-11 lg:grid-cols-12 lg:items-start lg:gap-12">
             {/* Left column: Founder credibility after practical value is demonstrated */}
             <div className="lg:col-span-5">

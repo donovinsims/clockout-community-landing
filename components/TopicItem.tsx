@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, MouseEvent } from 'react';
 import { ArrowRight, type LucideIcon } from 'lucide-react';
 import type {
   AssessmentProblemId,
@@ -34,6 +34,21 @@ export function TopicItem({
     '--reveal-delay': `${revealDelayMs}ms`,
   } as CSSProperties;
 
+  const handleLinkClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!onSelectProblem) return;
+    const isPlainPrimaryClick =
+      event.button === 0 &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.shiftKey &&
+      !event.altKey &&
+      !event.defaultPrevented;
+
+    if (!isPlainPrimaryClick) return;
+    event.preventDefault();
+    onSelectProblem(problemId);
+  };
+
   return (
     <li
       style={revealStyle}
@@ -68,37 +83,21 @@ export function TopicItem({
       </div>
 
       <div className="mt-3.5">
-        {onSelectProblem ? (
-          <button
-            type="button"
-            onClick={() => onSelectProblem(problemId)}
-            aria-label={`${actionLabel}: ${title}`}
-            className="group cta-tactile inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-sm text-[0.875rem] font-semibold whitespace-nowrap shrink-0 text-[var(--action-primary)] hover:text-[var(--action-hover)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)]"
-          >
-            <span>{actionLabel}</span>
-            <ArrowRight
-              size={14}
-              strokeWidth={2}
-              absoluteStrokeWidth
-              aria-hidden="true"
-              className="cta-arrow-right shrink-0"
-            />
-          </button>
-        ) : (
-          <a
-            href="#inside"
-            className="group cta-tactile inline-flex min-h-[40px] items-center gap-1.5 rounded-sm text-[0.875rem] font-semibold whitespace-nowrap shrink-0 text-[var(--action-primary)]"
-          >
-            <span>{actionLabel}</span>
-            <ArrowRight
-              size={14}
-              strokeWidth={2}
-              absoluteStrokeWidth
-              aria-hidden="true"
-              className="cta-arrow-right shrink-0"
-            />
-          </a>
-        )}
+        <a
+          href="#inside"
+          onClick={handleLinkClick}
+          aria-label={`${actionLabel}: ${title}`}
+          className="group cta-tactile inline-flex min-h-[40px] items-center gap-1.5 rounded-sm text-[0.875rem] font-semibold whitespace-nowrap shrink-0 text-[var(--action-primary)] hover:text-[var(--action-hover)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)]"
+        >
+          <span>{actionLabel}</span>
+          <ArrowRight
+            size={14}
+            strokeWidth={2}
+            absoluteStrokeWidth
+            aria-hidden="true"
+            className="cta-arrow-right shrink-0"
+          />
+        </a>
       </div>
     </li>
   );

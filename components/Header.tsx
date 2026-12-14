@@ -2,17 +2,16 @@ import { HEADER_COPY } from '@/lib/landing-copy';
 import { ClockoutWordmark } from './ClockoutWordmark';
 import { HeaderNav } from './HeaderNav';
 import { JoinCommunityLink } from './JoinCommunityLink';
-import { MobileJumpNav } from './MobileJumpNav';
 import { SectionContainer } from './SectionContainer';
 
 export function Header() {
   return (
-    <>
-      <header
-        id="top"
-        className="border-b border-[var(--border-subtle)] bg-[var(--surface-page)] md:sticky md:top-0 md:z-30 md:bg-[var(--surface-page)]/95 md:backdrop-blur-sm"
-      >
-        <SectionContainer className="flex h-[58px] items-center justify-between gap-6 sm:h-16 sm:gap-8">
+    <header
+      id="top"
+      className="border-b border-[var(--border-subtle)] bg-[var(--surface-page)] md:sticky md:top-0 md:z-30 md:bg-[var(--surface-page)]/95 md:backdrop-blur-sm"
+    >
+      <SectionContainer className="flex h-[58px] items-center justify-between gap-4 sm:h-16 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-8">
+        <div className="flex items-center lg:justify-self-start">
           <a
             href="#top"
             aria-label="Clockout, return to top"
@@ -20,18 +19,18 @@ export function Header() {
           >
             <ClockoutWordmark priority />
           </a>
+        </div>
 
-          <HeaderNav links={HEADER_COPY.navLinks} />
+        <HeaderNav links={HEADER_COPY.navLinks} />
 
+        <div className="flex items-center lg:justify-self-end">
           <JoinCommunityLink
             ctaLocation="header"
             label={HEADER_COPY.ctaLabel}
             variant="header"
           />
-        </SectionContainer>
-      </header>
-
-      <MobileJumpNav />
-    </>
+        </div>
+      </SectionContainer>
+    </header>
   );
 }

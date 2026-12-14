@@ -12,12 +12,9 @@ export function FaqSection() {
       <SectionContainer>
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-4">
-            <p className="text-[0.8125rem] font-semibold tracking-[0.01em] text-[var(--action-primary)]">
-              {FAQ_COPY.eyebrow}
-            </p>
             <h2
               id="faq-heading"
-              className="font-display mt-2 text-[1.75rem] font-medium leading-[1.13] tracking-[-0.025em] text-[var(--text-primary)] text-balance sm:text-[2.125rem]"
+              className="font-display text-[1.75rem] font-medium leading-[1.13] tracking-[-0.025em] text-[var(--text-primary)] text-balance sm:text-[2.125rem]"
             >
               {FAQ_COPY.heading}
             </h2>

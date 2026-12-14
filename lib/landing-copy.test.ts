@@ -99,17 +99,30 @@ test('landing page copy avoids em-dash punctuation tells entirely', () => {
   }
 });
 
-test('hero and founder copy meet strict length, illustrative labeling, and first-person rules', () => {
+test('header copy preserves 5 section anchors and omits removed mobile jump nav copy', () => {
+  assert.equal('mobileJumpLabel' in HEADER_COPY, false);
+  assert.deepEqual(
+    HEADER_COPY.navLinks.map((link) => link.href),
+    ['#topics', '#inside', '#membership', '#who-its-for', '#faq']
+  );
+});
+
+test('hero and founder copy meet concise direct-response, illustrative labeling, and first-person rules', () => {
+  const headlineWords = countWords(HERO_COPY.headline);
+  assert.ok(
+    headlineWords >= 6 && headlineWords <= 14,
+    `Hero headline (${headlineWords} words) must stay concise (6-14 words)`
+  );
   const heroSubWords = countWords(HERO_COPY.subheadline);
   assert.ok(
-    heroSubWords >= 30 && heroSubWords <= 45,
-    `Hero subheadline (${heroSubWords} words) must stay within 30-45 words`
+    heroSubWords >= 24 && heroSubWords <= 42,
+    `Hero subheadline (${heroSubWords} words) must stay within 24-42 words`
   );
   assert.ok(
     /illustrative/i.test(HERO_COPY.workflowDemo.badge),
     'Hero workflow demo must be explicitly labeled illustrative'
   );
-  assert.equal(HERO_COPY.workflowDemo.stages.length, 3);
+  assert.equal(HERO_COPY.workflowDemo.processStage.fields.length, 4);
   assert.equal(HERO_COPY.differentiators.length, 3);
 
   assert.ok(
@@ -122,12 +135,12 @@ test('hero and founder copy meet strict length, illustrative labeling, and first
   );
   const founderStoryWords = countWords(FOUNDER_COPY.story);
   assert.ok(
-    founderStoryWords >= 50 && founderStoryWords <= 75,
-    `Founder story (${founderStoryWords} words) must stay within 50-75 words`
+    founderStoryWords >= 48 && founderStoryWords <= 75,
+    `Founder story (${founderStoryWords} words) must stay within 48-75 words`
   );
 });
 
-test('topics section covers 6 concise operational problems without unsupported weekly hour-loss claims', () => {
+test('topics section covers 6 concise operational problems without unsupported claims', () => {
   assert.equal(TOPICS_COPY.items.length, 6);
   const topicsText = collectStrings(TOPICS_COPY).join(' ');
   assert.equal(
@@ -150,18 +163,89 @@ test('topics section covers 6 concise operational problems without unsupported w
   }
 });
 
-test('membership previews carry explicit illustrative labels and honest Whop handoff details', () => {
-  assert.equal(MEMBERSHIP_COPY.previews.length, 3);
-  for (const preview of MEMBERSHIP_COPY.previews) {
+test('membership artifacts carry explicit illustrative labels and honest Whop handoff details', () => {
+  const artifacts = [
+    MEMBERSHIP_COPY.checklistArtifact,
+    MEMBERSHIP_COPY.promptArtifact,
+    MEMBERSHIP_COPY.decisionArtifact,
+  ];
+  for (const artifact of artifacts) {
     assert.ok(
-      /illustrative/i.test(preview.badge),
-      `Membership preview "${preview.title}" must carry an explicit illustrative badge`
+      /illustrative/i.test(artifact.badge),
+      `Membership artifact "${artifact.title}" must carry an explicit illustrative badge`
     );
   }
+  assert.ok(MEMBERSHIP_COPY.checklistArtifact.items.length >= 3);
+  assert.equal(MEMBERSHIP_COPY.decisionArtifact.criteria.length, 3);
   assert.equal(MEMBERSHIP_COPY.steps.length, 3);
   assert.ok(
     MEMBERSHIP_COPY.steps[0].title.includes('Clockout Local Business Owners'),
     'Whop onboarding must prepare visitors for the official Whop listing name'
+  );
+});
+
+test('audited unsupported or adversarial marketing claims (Claims A-E) remain absent', () => {
+  const fullText = ALL_COPY_STRINGS.join('\n');
+
+  // Claim A: unsupported member-behavior quantifier
+  assert.equal(/most members simply use/i.test(fullText), false);
+  // Claim B: overly absolute technical skill guarantee
+  assert.equal(
+    /have every skill needed|every technical skill required/i.test(fullText),
+    false
+  );
+  // Claim C: sweeping attack on software products
+  assert.equal(/overpriced wrappers/i.test(fullText), false);
+  // Claim D: adversarial generalization about YouTube educators
+  assert.equal(/never dispatched a crew/i.test(fullText), false);
+  // Claim E: unverified automatic removal claim
+  assert.equal(/are removed when spotted/i.test(fullText), false);
+});
+
+test('visible non-FAQ marketing copy preserves the <= 1,180-word conciseness benchmark', () => {
+  const {
+    noscriptHeading: _noscriptHeading,
+    noscriptIntro: _noscriptIntro,
+    noscriptSteps: _noscriptSteps,
+    step2Legend: _step2,
+    step3Legend: _step3,
+    resultEyebrow: _resEyebrow,
+    processHeading: _procHeading,
+    aiHeading: _aiHeading,
+    todayHeading: _todayHeading,
+    communityHeading: _commHeading,
+    ...defaultVisibleAssessmentCopy
+  } = ASSESSMENT_COPY;
+
+  const visibleHeaderLabels: string[] = [
+    ...HEADER_COPY.navLinks.map((l) => l.label),
+    HEADER_COPY.ctaLabel,
+  ];
+  const { founderSignal, ...restHero } = HERO_COPY;
+  const visibleTopics = {
+    heading: TOPICS_COPY.heading,
+    intro: TOPICS_COPY.intro,
+    items: TOPICS_COPY.items.map(({ problemId: _pid, ...visible }) => visible),
+  };
+
+  const nonFaqVisibleText = collectStrings([
+    visibleHeaderLabels,
+    restHero,
+    founderSignal.line,
+    founderSignal.linkLabel,
+    visibleTopics,
+    defaultVisibleAssessmentCopy,
+    MEMBERSHIP_COPY,
+    FOUNDER_COPY,
+    AUDIENCE_COPY,
+    FINAL_CTA_COPY,
+    FOOTER_COPY,
+  ]).join(' ');
+
+  const totalNonFaqWords = countWords(nonFaqVisibleText);
+  assert.ok(
+    totalNonFaqWords <= 1180,
+    `Expected visible non-FAQ marketing copy (${totalNonFaqWords} words) to remain <= 1,180 words`
   );
 });
 

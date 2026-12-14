@@ -18,6 +18,8 @@ export type AssessmentMaturityId =
   | 'inconsistent'
   | 'consistent_slow';
 
+export type AssessmentStage = 1 | 2 | 3 | 'result';
+
 export interface AssessmentProblemOption {
   id: AssessmentProblemId;
   topicIndex: OperationalTopicId;
@@ -28,6 +30,7 @@ export interface AssessmentProblemOption {
 export interface AssessmentChoiceOption<T extends string> {
   id: T;
   label: string;
+  shortLabel: string;
   helper: string;
 }
 
@@ -45,7 +48,129 @@ export interface AssessmentRecommendation {
   processFix: string;
   aiAssist: string;
   firstStepToday: string;
+  privacyNote?: string;
   communityNextStep: string;
+}
+
+export interface AssessmentFlowState {
+  problemId: AssessmentProblemId | null;
+  frequencyId: AssessmentFrequencyId | null;
+  maturityId: AssessmentMaturityId | null;
+  activeStage: AssessmentStage;
+}
+
+export type AssessmentFlowAction =
+  | { type: 'select_problem'; problemId: AssessmentProblemId }
+  | { type: 'select_frequency'; frequencyId: AssessmentFrequencyId }
+  | { type: 'select_maturity'; maturityId: AssessmentMaturityId }
+  | { type: 'go_to_stage'; stage: 1 | 2 | 3 }
+  | { type: 'back' }
+  | { type: 'reset' };
+
+export const INITIAL_ASSESSMENT_FLOW_STATE: AssessmentFlowState = {
+  problemId: null,
+  frequencyId: null,
+  maturityId: null,
+  activeStage: 1,
+};
+
+/**
+ * Pure, deterministic state transition reducer for the 3-step bottleneck assessment.
+ * - Choosing a DIFFERENT operational problem clears dependent frequency and maturity
+ *   answers so recommendations are never generated from stale answers for another problem.
+ * - Re-selecting the SAME operational problem preserves existing valid answers.
+ * - Editing frequency for the same problem preserves an existing maturity selection
+ *   and recalculates immediately when complete.
+ * - Editing maturity retains problem and frequency and advances to the updated result.
+ */
+export function transitionAssessmentState(
+  state: AssessmentFlowState,
+  action: AssessmentFlowAction
+): AssessmentFlowState {
+  switch (action.type) {
+    case 'select_problem': {
+      if (state.problemId !== action.problemId) {
+        return {
+          problemId: action.problemId,
+          frequencyId: null,
+          maturityId: null,
+          activeStage: 2,
+        };
+      }
+
+      const nextStage: AssessmentStage =
+        state.frequencyId && state.maturityId
+          ? 'result'
+          : state.frequencyId
+            ? 3
+            : 2;
+
+      return {
+        ...state,
+        activeStage: nextStage,
+      };
+    }
+
+    case 'select_frequency': {
+      if (!state.problemId) {
+        return state;
+      }
+
+      return {
+        ...state,
+        frequencyId: action.frequencyId,
+        activeStage: state.maturityId ? 'result' : 3,
+      };
+    }
+
+    case 'select_maturity': {
+      if (!state.problemId || !state.frequencyId) {
+        return state;
+      }
+
+      return {
+        ...state,
+        maturityId: action.maturityId,
+        activeStage: 'result',
+      };
+    }
+
+    case 'go_to_stage': {
+      if (action.stage === 1) {
+        return { ...state, activeStage: 1 };
+      }
+      if (action.stage === 2 && state.problemId) {
+        return { ...state, activeStage: 2 };
+      }
+      if (action.stage === 3 && state.problemId && state.frequencyId) {
+        return { ...state, activeStage: 3 };
+      }
+      return state;
+    }
+
+    case 'back': {
+      if (state.activeStage === 'result') {
+        return {
+          ...state,
+          activeStage: state.problemId && state.frequencyId ? 3 : 1,
+        };
+      }
+      if (state.activeStage === 3) {
+        return {
+          ...state,
+          activeStage: state.problemId ? 2 : 1,
+        };
+      }
+      return {
+        ...state,
+        activeStage: 1,
+      };
+    }
+
+    case 'reset': {
+      return INITIAL_ASSESSMENT_FLOW_STATE;
+    }
+  }
 }
 
 export const TOPIC_TO_PROBLEM_MAP: Readonly<
@@ -63,19 +188,19 @@ export const ASSESSMENT_PROBLEMS: readonly AssessmentProblemOption[] = [
   {
     id: 'missed_calls',
     topicIndex: '01',
-    shortLabel: 'Missed calls while on a job',
+    shortLabel: 'Missed calls while busy',
     description: 'Voicemail leads & slow callbacks',
   },
   {
     id: 'quiet_estimates',
     topicIndex: '02',
-    shortLabel: 'Sent estimates going quiet',
-    description: 'Open quotes without follow-up',
+    shortLabel: 'Sent quotes going quiet',
+    description: 'Open estimates without follow-up',
   },
   {
     id: 'evening_paperwork',
     topicIndex: '03',
-    shortLabel: 'Job notes and emails after dinner',
+    shortLabel: 'Notes and emails after dinner',
     description: 'Late-night typing & recaps',
   },
   {
@@ -87,14 +212,14 @@ export const ASSESSMENT_PROBLEMS: readonly AssessmentProblemOption[] = [
   {
     id: 'team_handoffs',
     topicIndex: '05',
-    shortLabel: 'Dropped crew or office handoffs',
+    shortLabel: 'Dropped team or office handoffs',
     description: 'Steps stuck in your head',
   },
   {
     id: 'tool_overload',
     topicIndex: '06',
-    shortLabel: 'Too many pitched AI tools',
-    description: 'What to skip vs. test free',
+    shortLabel: 'Sorting pitched AI software',
+    description: 'What to skip vs. test first',
   },
 ] as const;
 
@@ -103,16 +228,19 @@ export const ASSESSMENT_FREQUENCIES: readonly AssessmentChoiceOption<AssessmentF
     {
       id: 'most_days',
       label: 'Most days',
+      shortLabel: 'Most days',
       helper: 'Shows up almost every workday.',
     },
     {
       id: 'several_weekly',
       label: 'Several times a week',
+      shortLabel: 'Several / week',
       helper: 'Regular friction during busy stretches.',
     },
     {
       id: 'occasionally',
       label: 'Occasionally',
+      shortLabel: 'Occasionally',
       helper: 'Happens a few times a month or seasonally.',
     },
   ] as const;
@@ -122,16 +250,19 @@ export const ASSESSMENT_MATURITIES: readonly AssessmentChoiceOption<AssessmentMa
     {
       id: 'ad_hoc',
       label: 'No, I handle it as it happens',
+      shortLabel: 'No set routine',
       helper: 'No written steps yet. Everything runs from memory.',
     },
     {
       id: 'inconsistent',
       label: "Sometimes, but it's inconsistent",
+      shortLabel: 'Inconsistent routine',
       helper: 'We have a rough habit, but busy days knock it off track.',
     },
     {
       id: 'consistent_slow',
       label: 'Yes, but it takes too much time',
+      shortLabel: 'Consistent, slow',
       helper: 'The steps are clear, just slow and repetitive to type out.',
     },
   ] as const;
@@ -141,184 +272,195 @@ interface ProblemPlaybook {
   processByMaturity: Record<AssessmentMaturityId, string>;
   aiByMaturity: Record<AssessmentMaturityId, string>;
   firstStepByMaturity: Record<AssessmentMaturityId, string>;
+  privacyNote?: string;
   communityPrompt: string;
 }
 
 const PROBLEM_PLAYBOOKS: Readonly<Record<AssessmentProblemId, ProblemPlaybook>> =
   {
     missed_calls: {
-      label: 'Missed calls while on a job',
+      label: 'Missed calls while busy with customers',
       processByMaturity: {
         ad_hoc:
-          'Write down the three facts you need from every caller: name, town or address, and what broke or needs quoting. Do not buy call software before that intake question is set.',
+          'Write down the three facts you need from every caller: name, town or service area, and what needs attention. Set that intake habit before buying phone software.',
         inconsistent:
-          'Tighten your callback window into two fixed daily check-ins (midday and 4:30 PM) and use one standard missed-call text reply so leads know when they will hear back.',
+          'Anchor callbacks to two fixed daily check-ins (midday and late afternoon) and use one plain missed-call text reply so callers know when to expect you.',
         consistent_slow:
-          'Keep your current intake routine, and shorten the manual back-and-forth by turning raw voicemail transcripts into a three-line callback summary.',
+          'Keep your current intake routine, and shorten manual review by turning anonymized voicemail notes into a short three-line callback brief.',
       },
       aiByMaturity: {
         ad_hoc:
-          'Use a free AI tool once to polish a friendly, plain-English missed-call text template you can save in your phone settings.',
+          'Use a general AI tool once to tighten a friendly, plain-English missed-call text template you can save on your phone.',
         inconsistent:
-          'Paste rough voicemail transcripts into AI to pull out caller name, service town, urgency, and callback number in seconds.',
+          'Summarize rough call notes (after removing caller names, phone numbers, and street addresses) into urgency and service need, or use business phone tools with privacy controls.',
         consistent_slow:
-          'Have AI draft a ready-to-review callback text confirming your next open estimate window from your voicemail notes.',
+          'Draft a callback text confirming your next open appointment window from anonymized intake notes, then review it before sending.',
       },
       firstStepByMaturity: {
         ad_hoc:
-          'Save one two-sentence missed-call text reply on your phone asking for the job address and a quick photo.',
+          'Save one two-sentence missed-call text reply on your phone asking what they need help with and their town.',
         inconsistent:
-          'Put a 15-minute callback block on tomorrow’s calendar right after lunch so midday voicemails never sit until evening.',
+          'Block 15 minutes right after lunch tomorrow so midday voicemails do not wait until evening.',
         consistent_slow:
-          'Take your last two voicemails, paste the transcripts into a free AI chat, and test a three-bullet job summary prompt.',
+          'Draft one reusable three-bullet intake summary prompt using fictional sample notes to test the format.',
       },
+      privacyNote:
+        'Privacy reminder: Strip caller names, phone numbers, and street addresses before pasting notes into public AI tools, or use approved business tools with privacy controls.',
       communityPrompt:
-        'Inside the community, compare missed-call text replies and intake checklists with other local operators before paying for phone add-ons.',
+        'Inside the community, compare missed-call text templates and intake habits with other Stateline owners before paying for phone add-ons.',
     },
     quiet_estimates: {
-      label: 'Sent estimates going quiet',
+      label: 'Sent quotes and proposals going quiet',
       processByMaturity: {
         ad_hoc:
-          'Start one simple open-quotes list with three columns: customer name, date sent, and next check-in date. AI cannot rescue quotes you cannot see in one place.',
+          'Start one simple open-quotes list with three columns: customer, date sent, and next check-in date. AI cannot rescue quotes you cannot track in one place.',
         inconsistent:
-          'Set a steady 3-day and 7-day follow-up rule anchored to two short calendar blocks (Tuesday and Friday mornings) so quotes never drift past a week.',
+          'Set a steady 3-day and 7-day follow-up rule tied to two short calendar blocks (Tuesday and Friday mornings) so open quotes do not drift.',
         consistent_slow:
-          'Keep your follow-up schedule as-is, and stop rewriting every check-in message from scratch when reviewing open bids.',
+          'Keep your follow-up schedule as-is, and stop rewriting every check-in message from scratch when reviewing open proposals.',
       },
       aiByMaturity: {
         ad_hoc:
-          'Ask AI to help write two low-pressure check-in templates (Day 3 helpful question, Day 7 schedule check) that sound like you, not a pushy salesperson.',
+          'Use AI to draft two low-pressure check-in templates (a Day 3 scope question and a Day 7 schedule check) that sound like you rather than a sales script.',
         inconsistent:
-          'Feed your rough quote notes into AI during your Tuesday/Friday block to draft personalized two-sentence check-ins in under a minute.',
+          'Turn anonymized scope notes into a personalized two-sentence check-in draft during your Tuesday or Friday review block.',
         consistent_slow:
-          'Batch-draft personalized follow-up notes from your open quote list, then review and send each one yourself.',
+          'Draft concise follow-up messages from general scope notes, then add private customer details and review each message yourself before sending.',
       },
       firstStepByMaturity: {
         ad_hoc:
-          'List the last three estimates you sent that have not replied yet, along with the date each one went out.',
+          'List the last three estimates or proposals you sent that have not replied yet, along with the date each went out.',
         inconsistent:
-          'Block 20 minutes this Tuesday and Friday morning specifically for checking open estimates before job work takes over.',
+          'Put two 15-minute blocks on this week’s calendar (Tuesday and Friday morning) reserved only for open quotes.',
         consistent_slow:
-          'Take one open quote from this week and test a prompt that turns your scope notes into a two-sentence check-in.',
+          'Take one open quote, remove the customer’s personal details, and test a prompt that drafts a two-sentence check-in.',
       },
+      privacyNote:
+        'Privacy reminder: Omit customer names, addresses, and confidential bid details when drafting in public AI tools, or use business tools with privacy controls.',
       communityPrompt:
-        'Bring an anonymized open-quote scenario inside the community to sharpen follow-up wording that gets replies without nagging.',
+        'Bring an anonymized open-quote scenario into the community for practical feedback on follow-up wording.',
     },
     evening_paperwork: {
-      label: 'Job notes and emails after dinner',
+      label: 'Catching up on notes and emails after dinner',
       processByMaturity: {
         ad_hoc:
-          'Replace end-of-night memory recall with a 30-second voice memo recorded in the truck right after finishing a stop: what you saw, what you did, and next steps.',
+          'Replace late-night memory recall with a short voice note recorded right after finishing an appointment or stop: what you found, what you did, and next steps.',
         inconsistent:
-          'Use a repeatable four-part voice-note order after every job (work completed, parts or scope notes, price or change items, customer next step) so nothing is missing later.',
+          'Follow the same four-part note order every time (found, completed, quoted price or scope change, next step) so nothing has to be reconstructed at night.',
         consistent_slow:
-          'Keep your job-closeout habit, and shift the typing step from your kitchen table to an AI formatting prompt you review before heading home.',
+          'Keep your closeout habit, and use a saved plain-English formatting prompt so you only review and send rather than typing from scratch.',
       },
       aiByMaturity: {
         ad_hoc:
-          'Paste one rough phone voice-note transcript into a free AI tool and ask it to separate internal job notes from a clean customer recap.',
+          'Test turning one anonymized voice-note transcript into separate internal notes and a clean customer recap draft.',
         inconsistent:
-          'Use a saved plain-English prompt that formats your four-part voice transcript into a tidy recap draft ready for your quick review.',
+          'Pair your four-part note structure with one saved prompt that formats a clear recap draft for your review.',
         consistent_slow:
-          'Turn dictated job notes directly into structured scope summaries, invoice descriptions, and customer follow-up drafts in one pass.',
+          'Format anonymized closeout notes into scope summaries and customer follow-up drafts, then verify every number and detail before sending.',
       },
       firstStepByMaturity: {
         ad_hoc:
-          'After your very next appointment or job stop, record a 30-second voice note before starting the truck.',
+          'After your next appointment or job stop, record a 20-second voice recap for yourself before moving to the next task.',
         inconsistent:
-          'Write a four-word sticky note for your dash or phone: Saw, Did, Cost, Next.',
+          'Write a four-word cue card for your desk or vehicle: Found, Did, Price, Next.',
         consistent_slow:
-          'Paste one rough job note from yesterday into a free AI chat and ask for a four-line customer recap with zero filler.',
+          'Take one rough note from yesterday, strip personal customer identifiers, and test formatting a four-line customer recap.',
       },
+      privacyNote:
+        'Privacy reminder: Never include private customer names, addresses, or financial records in public AI prompts; add identifying details after reviewing the draft.',
       communityPrompt:
-        'Grab plain-English voice-to-recap prompt patterns inside the community and see how other owners keep customer details private.',
+        'Explore voice-to-recap prompt examples inside the community and see how local owners keep customer details protected.',
     },
     repeat_questions: {
       label: 'Re-typing repeat customer answers',
       processByMaturity: {
         ad_hoc:
-          'Jot down the five questions customers ask you every single week (service area, ballpark pricing, scheduling lead time, prep steps, what is included).',
+          'Write down the five questions customers ask every week (service area, typical pricing ranges, lead times, prep steps, and what is included).',
         inconsistent:
-          'Put your scattered saved replies into one shared one-page answer sheet with clear boundaries on when to quote a range versus book a site visit.',
+          'Gather scattered saved replies into one one-page answer sheet with clear rules on when to share a range versus book an evaluation.',
         consistent_slow:
-          'Keep your standard answers accurate, and use AI only to tailor your approved facts to a customer’s specific message.',
+          'Keep your approved answer sheet as the source of truth, and use AI only to adapt those verified facts to a specific question.',
       },
       aiByMaturity: {
         ad_hoc:
-          'Talk through your five most common answers out loud and let AI clean the transcript into clear, friendly base replies you approve once.',
+          'Speak your five most common answers out loud and let AI help organize the transcript into clear base replies you approve once.',
         inconsistent:
-          'Use AI to tighten your existing notes into short text-length and email-length versions so you or your office stop improvising.',
+          'Tighten your rough policy notes into short text-length and email-length versions so you or your staff do not have to improvise.',
         consistent_slow:
-          'Paste a customer inquiry alongside your approved answer sheet so AI drafts a tailored reply using only your real policies.',
+          'Pair an anonymized customer question with your approved answer sheet so AI drafts a reply using only your real policies.',
       },
       firstStepByMaturity: {
         ad_hoc:
-          'Open your recent texts or inbox and write down the three questions you typed out more than once this week.',
+          'Check your recent texts or inbox and jot down three questions you typed out more than once this week.',
         inconsistent:
-          'Pick your most frequent pricing or scheduling question and write one truthful three-sentence standard answer.',
+          'Choose your most common pricing or scheduling question and write one accurate three-sentence standard answer.',
         consistent_slow:
-          'Test pairing one real customer question (with names removed) and your standard policy note inside a free AI chat.',
+          'Pair one recent inquiry (with customer names and contact details removed) with your standard policy note to test a tailored draft.',
       },
+      privacyNote:
+        'Privacy reminder: Remove customer names, emails, and phone numbers before pasting inquiries into public AI tools, or use business tools with privacy controls.',
       communityPrompt:
-        'Inside the community, see how nontechnical owners build one-page reply playbooks that stay accurate and still sound human.',
+        'Inside the community, see how nontechnical owners build one-page reply sheets that stay accurate and still sound personal.',
     },
     team_handoffs: {
-      label: 'Dropped crew or office handoffs',
+      label: 'Details dropping between field, shop, and office',
       processByMaturity: {
         ad_hoc:
-          'Do not add software yet. Pick the single handoff that breaks most often (quote-to-schedule, dispatch-to-crew, or job-done-to-invoice) and write the five required items on one page.',
+          'Skip new software first. Pick the single handoff that breaks most often (quote-to-schedule, intake-to-team, or work-done-to-invoice) and write five required items on one page.',
         inconsistent:
-          'Attach your checklist to the exact moment the handoff happens and assign one clear owner per step so nothing moves forward half-finished.',
+          'Attach that five-item checklist to the exact moment the handoff happens and assign one clear owner so work does not move forward half-complete.',
         consistent_slow:
-          'Keep your working handoff checklist, and speed up how rough field notes get formatted into the exact checklist fields your crew or office expects.',
+          'Keep your working handoff checklist, and speed up how rough intake notes get formatted into the five fields your team expects.',
       },
       aiByMaturity: {
         ad_hoc:
-          'Describe a good job handoff out loud into a voice note, then use AI once to turn your spoken steps into a clean printable five-box checklist.',
+          'Talk through what a complete handoff needs in a voice note, then use AI once to turn your spoken list into a clean printable five-item checklist.',
         inconsistent:
-          'Use AI to trim a long SOP nobody reads down into a short mobile-friendly checklist your crew will actually check off on a busy morning.',
+          'Trim a long procedure nobody reads into a short mobile-friendly checklist your team can actually review on a busy morning.',
         consistent_slow:
-          'Paste rough intake or field notes into AI to populate your standard handoff summary so the office or crew gets clean info right away.',
+          'Format anonymized job or intake notes into your standard five-line handoff brief, or use internal business tools with privacy controls.',
       },
       firstStepByMaturity: {
         ad_hoc:
-          'Name the last job where a detail got dropped, and write down the one piece of info that never made it from person A to person B.',
+          'Recall the last handoff where a detail slipped, and write down the exact piece of information that went missing.',
         inconsistent:
-          'Cut your messiest handoff note down to five must-have lines before a job counts as ready.',
+          'Cut your messiest handoff note down to five must-have lines before a job or appointment counts as ready.',
         consistent_slow:
-          'Test formatting one messy job intake note into your exact five-line crew brief using a saved prompt.',
+          'Test formatting one anonymized intake note into your exact five-line team brief using a saved prompt.',
       },
+      privacyNote:
+        'Privacy reminder: Keep private customer addresses, access codes, and employee or financial details out of public AI tools.',
       communityPrompt:
-        'Bring a messy crew or office handoff into the community to tighten the checklist before spending money on new field software.',
+        'Bring an anonymized team or office handoff into the community to sharpen the checklist before buying new operations software.',
     },
     tool_overload: {
-      label: 'Too many pitched AI tools',
+      label: 'Sorting through pitched AI software',
       processByMaturity: {
         ad_hoc:
-          'Pause every new software demo until you name one concrete weekly bottleneck and measure how you currently do that task by hand.',
+          'Pause new software demos until you pick one concrete weekly bottleneck and write down how that task works by hand today.',
         inconsistent:
-          'List every subscription or AI tool you are paying for or considering, and match each one to a specific weekly task and owner.',
+          'List the subscriptions or AI tools you already pay for or are considering, and match each one to a specific weekly task and owner.',
         consistent_slow:
-          'Test your already-clear workflow inside a standard free AI chat first before paying for an industry-branded monthly wrapper.',
+          'Test your documented workflow in a tool you already use for two weeks before committing to a specialized monthly subscription.',
       },
       aiByMaturity: {
         ad_hoc:
-          'Skip paid AI add-ons for now. Use a single free general AI account only after you pick one manual admin chore worth testing.',
+          'Hold off on paid AI add-ons until you identify one repetitive drafting or summarizing step worth testing.',
         inconsistent:
-          'Compare what a pitched $99/month wrapper actually does against a saved plain-English prompt in a tool you already own.',
+          'Check whether a simpler workflow or a saved plain-English prompt in an existing tool solves the core bottleneck before adding new software.',
         consistent_slow:
-          'Run your documented workflow on a free or standard AI account for two weeks to prove whether specialized software adds anything real.',
+          'Compare two weeks of running your clear workflow with a simple prompt against what a specialized subscription actually adds, including data-privacy controls.',
       },
       firstStepByMaturity: {
         ad_hoc:
-          'Decline or pause any software trial sitting in your inbox until you pick one weekly admin chore to fix first.',
+          'Pause any software trial sitting in your inbox until you choose one weekly admin bottleneck to tighten first.',
         inconsistent:
-          'Check your last bank or card statement for software tools your business paid for last month without using.',
+          'Review your last statement for software subscriptions your business paid for last month without actively using.',
         consistent_slow:
-          'Take one task a software rep promised to automate and test doing the drafting step in a free AI chat first.',
+          'Write down the three must-have criteria any paid tool would need to beat your manual checklist and saved prompt.',
       },
       communityPrompt:
-        'Ask inside the community before buying a pitched AI subscription so you get an honest, pitch-free look at simpler options.',
+        'Ask inside the community before committing to a pitched AI tool to compare practical, lower-complexity alternatives with local peers.',
     },
   } as const;
 
@@ -338,46 +480,46 @@ function buildPriorityGuidance(
   if (frequencyId === 'most_days') {
     if (maturityId === 'consistent_slow') {
       return {
-        priorityLevel: 'Ready for a fast AI drafting win',
+        priorityLevel: 'Good candidate for assisted drafting',
         prioritySummary:
-          'Because this shows up almost daily and your steps are already steady, handing the repetitive drafting step to AI should pay off right away without reworking your whole routine.',
+          'Because this comes up most workdays and your steps are already consistent, testing AI on the repetitive drafting piece is a practical starting point while you still review every draft.',
       };
     }
     return {
-      priorityLevel: 'High-priority process fix first',
+      priorityLevel: 'Start with a simple process habit',
       prioritySummary:
-        'Because this hits most workdays without a steady routine yet, lock in a simple two-step habit on paper first. Adding software before the habit is set only creates faster clutter.',
+        'Because this shows up most workdays without a steady routine yet, set a simple two-step habit on paper first. Adding software before the routine is clear usually creates extra cleanup.',
     };
   }
 
   if (frequencyId === 'several_weekly') {
     if (maturityId === 'consistent_slow') {
       return {
-        priorityLevel: 'Strong weekly time-saver',
+        priorityLevel: 'Practical weekly drafting candidate',
         prioritySummary:
-          'Your routine already works. Pairing it with one saved plain-English prompt can cut repetitive typing during busy weeks while keeping you in full review control.',
+          'Your routine already has structure. Pairing it with one saved plain-English prompt can help trim repetitive typing during busy weeks while keeping you in review control.',
       };
     }
     return {
-      priorityLevel: 'Tighten the weekly trigger, then assist with AI',
+      priorityLevel: 'Steady the weekly trigger first',
       prioritySummary:
-        'This pops up often enough to drain your week. Anchor when and how the step happens first, then let AI draft the repeatable text.',
+        'This comes up often enough to interrupt your week. Anchor when and how the step happens first, then use AI to help draft the repeatable text.',
     };
   }
 
   // occasionally
   if (maturityId === 'consistent_slow') {
     return {
-      priorityLevel: 'Light maintenance template',
+      priorityLevel: 'Keep one reusable prompt on hand',
       prioritySummary:
-        'Since this only comes up occasionally and your process is clear, save one reusable prompt template for when you need it and keep focus on bigger daily leaks.',
+        'Since this only comes up occasionally and your steps are clear, a single saved prompt template may be plenty while you focus on more frequent bottlenecks.',
     };
   }
 
   return {
     priorityLevel: 'Keep it simple, skip new software',
     prioritySummary:
-      'Because this only happens occasionally, do not buy dedicated software for it. Write a short five-line checklist now so nobody has to reinvent it next time it appears.',
+      'Because this happens occasionally, dedicated software is rarely worth the complexity. A short five-line checklist keeps the steps clear next time it comes up.',
   };
 }
 
@@ -398,6 +540,7 @@ export function buildAssessmentRecommendation(
     processFix: playbook.processByMaturity[input.maturityId],
     aiAssist: playbook.aiByMaturity[input.maturityId],
     firstStepToday: playbook.firstStepByMaturity[input.maturityId],
+    ...(playbook.privacyNote ? { privacyNote: playbook.privacyNote } : {}),
     communityNextStep: playbook.communityPrompt,
   };
 }

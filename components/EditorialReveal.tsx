@@ -17,18 +17,23 @@ const useIsomorphicLayoutEffect =
  * prefers-reduced-motion media checks (zero extra client runtime bundle).
  * - SSR HTML omits `pending`, so all content renders at opacity 1 for SEO & no-JS.
  * - On client mount, only elements genuinely below the initial viewport arm `pending`.
- * - Once scrolled into view (or under reduced motion), flips permanently to `visible`.
+ * - Immediately reveals on intersection, hash jump, or keyboard `focusin` so
+ *   focusable controls never remain visually hidden.
  */
 function useProgressiveRevealDom(
   ref: React.RefObject<HTMLElement | null>,
-  amount = 0.12
+  amount = 0.08
 ) {
   useIsomorphicLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
 
+    let observer: IntersectionObserver | null = null;
+
     const revealImmediately = () => {
       el.dataset.revealState = 'visible';
+      observer?.disconnect();
+      observer = null;
     };
 
     const reducedMotion =
@@ -41,22 +46,38 @@ function useProgressiveRevealDom(
     }
 
     const rect = el.getBoundingClientRect();
-    if (rect.top <= window.innerHeight * 0.94) {
+    if (rect.top <= window.innerHeight * 0.96) {
       revealImmediately();
       return;
     }
 
     el.dataset.revealState = 'pending';
 
-    const observer = new IntersectionObserver(
+    const handleFocusIn = () => {
+      revealImmediately();
+    };
+
+    const handleHashChange = () => {
+      const currentRect = el.getBoundingClientRect();
+      if (
+        currentRect.top <= window.innerHeight &&
+        currentRect.bottom >= 0
+      ) {
+        revealImmediately();
+      }
+    };
+
+    el.addEventListener('focusin', handleFocusIn);
+    window.addEventListener('hashchange', handleHashChange);
+
+    observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (
             entry.isIntersecting ||
-            entry.boundingClientRect.top <= window.innerHeight * 0.94
+            entry.boundingClientRect.top <= window.innerHeight * 0.96
           ) {
             revealImmediately();
-            observer.disconnect();
             return;
           }
         }
@@ -67,7 +88,9 @@ function useProgressiveRevealDom(
     observer.observe(el);
 
     return () => {
-      observer.disconnect();
+      observer?.disconnect();
+      el.removeEventListener('focusin', handleFocusIn);
+      window.removeEventListener('hashchange', handleHashChange);
     };
   }, [amount, ref]);
 }
@@ -125,7 +148,7 @@ export function EditorialRevealGroup({
   const divRef = useRef<HTMLDivElement | null>(null);
   const olRef = useRef<HTMLOListElement | null>(null);
   const activeRef = as === 'ol' ? olRef : divRef;
-  useProgressiveRevealDom(activeRef, 0.1);
+  useProgressiveRevealDom(activeRef, 0.08);
 
   if (as === 'ol') {
     return (

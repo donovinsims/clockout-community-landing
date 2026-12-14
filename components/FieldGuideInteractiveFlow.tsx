@@ -1,121 +1,85 @@
 'use client';
 
-import { useState } from 'react';
-import type {
-  AssessmentFrequencyId,
-  AssessmentMaturityId,
-  AssessmentProblemId,
+import { useReducer, useState } from 'react';
+import {
+  INITIAL_ASSESSMENT_FLOW_STATE,
+  transitionAssessmentState,
+  type AssessmentFrequencyId,
+  type AssessmentMaturityId,
+  type AssessmentProblemId,
 } from '@/lib/bottleneck-assessment';
 import {
   BottleneckAssessment,
-  type AssessmentStage,
+  type AssessmentFocusRequest,
 } from './BottleneckAssessment';
 import { TopicsSection } from './TopicsSection';
 
 export function FieldGuideInteractiveFlow() {
-  const [problemId, setProblemId] = useState<AssessmentProblemId | null>(null);
-  const [frequencyId, setFrequencyId] = useState<AssessmentFrequencyId | null>(
-    null
+  const [flowState, dispatch] = useReducer(
+    transitionAssessmentState,
+    INITIAL_ASSESSMENT_FLOW_STATE
   );
-  const [maturityId, setMaturityId] = useState<AssessmentMaturityId | null>(
-    null
-  );
-  const [activeStage, setActiveStage] = useState<AssessmentStage>(1);
-  const [focusTrigger, setFocusTrigger] = useState<number>(0);
+  const [focusRequest, setFocusRequest] = useState<AssessmentFocusRequest>({
+    seq: 0,
+    scrollToSection: false,
+  });
 
-  const advanceFocus = () => {
-    setFocusTrigger((n) => n + 1);
+  const requestFocus = (scrollToSection: boolean) => {
+    setFocusRequest((prev) => ({
+      seq: prev.seq + 1,
+      scrollToSection,
+    }));
   };
 
-  const scrollToAssessment = () => {
-    const target = document.getElementById('inside');
-    if (!target) return;
-    const reducedMotion =
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    target.scrollIntoView({
-      behavior: reducedMotion ? 'auto' : 'smooth',
-      block: 'start',
-    });
+  const handleSelectFromTopicCard = (problemId: AssessmentProblemId) => {
+    dispatch({ type: 'select_problem', problemId });
+    requestFocus(true);
   };
 
-  const handleSelectFromTopicCard = (id: AssessmentProblemId) => {
-    setProblemId(id);
-    if (frequencyId && maturityId) {
-      setActiveStage('result');
-    } else if (frequencyId) {
-      setActiveStage(3);
-    } else {
-      setActiveStage(2);
-    }
-    scrollToAssessment();
-    advanceFocus();
+  const handleSelectProblemInAssessment = (problemId: AssessmentProblemId) => {
+    dispatch({ type: 'select_problem', problemId });
+    requestFocus(false);
   };
 
-  const handleSelectProblemInStep1 = (id: AssessmentProblemId) => {
-    setProblemId(id);
-    if (frequencyId && maturityId) {
-      setActiveStage('result');
-    } else {
-      setActiveStage(2);
-    }
-    advanceFocus();
+  const handleSelectFrequency = (frequencyId: AssessmentFrequencyId) => {
+    dispatch({ type: 'select_frequency', frequencyId });
+    requestFocus(false);
   };
 
-  const handleSelectFrequency = (id: AssessmentFrequencyId) => {
-    setFrequencyId(id);
-    if (maturityId) {
-      setActiveStage('result');
-    } else {
-      setActiveStage(3);
-    }
-    advanceFocus();
-  };
-
-  const handleSelectMaturity = (id: AssessmentMaturityId) => {
-    setMaturityId(id);
-    setActiveStage('result');
-    advanceFocus();
+  const handleSelectMaturity = (maturityId: AssessmentMaturityId) => {
+    dispatch({ type: 'select_maturity', maturityId });
+    requestFocus(false);
   };
 
   const handleGoToStage = (stage: 1 | 2 | 3) => {
-    setActiveStage(stage);
-    advanceFocus();
+    dispatch({ type: 'go_to_stage', stage });
+    requestFocus(false);
   };
 
   const handleBack = () => {
-    if (activeStage === 'result') {
-      setActiveStage(3);
-    } else if (activeStage === 3) {
-      setActiveStage(2);
-    } else {
-      setActiveStage(1);
-    }
-    advanceFocus();
+    dispatch({ type: 'back' });
+    requestFocus(false);
   };
 
   const handleReset = () => {
-    setProblemId(null);
-    setFrequencyId(null);
-    setMaturityId(null);
-    setActiveStage(1);
-    advanceFocus();
+    dispatch({ type: 'reset' });
+    requestFocus(false);
   };
 
   return (
     <>
       <TopicsSection
-        selectedProblemId={problemId}
+        selectedProblemId={flowState.problemId}
         onSelectProblem={handleSelectFromTopicCard}
       />
 
       <BottleneckAssessment
-        activeStage={activeStage}
-        problemId={problemId}
-        frequencyId={frequencyId}
-        maturityId={maturityId}
-        focusTrigger={focusTrigger}
-        onSelectProblem={handleSelectProblemInStep1}
+        activeStage={flowState.activeStage}
+        problemId={flowState.problemId}
+        frequencyId={flowState.frequencyId}
+        maturityId={flowState.maturityId}
+        focusRequest={focusRequest}
+        onSelectProblem={handleSelectProblemInAssessment}
         onSelectFrequency={handleSelectFrequency}
         onSelectMaturity={handleSelectMaturity}
         onGoToStage={handleGoToStage}

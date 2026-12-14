@@ -122,4 +122,15 @@ test('resolveActiveSectionId returns null in Hero, tracks all 5 sections, and cl
     ),
     null
   );
+
+  // Tall desktop viewport at max scroll where #faq bottom (240px) stays slightly below
+  // triggerLineY (220px), while #final-cta dominates the viewport (top: 240px <= 468px)
+  assert.equal(
+    resolveActiveSectionId(
+      sections.map((s) => ({ ...s, top: s.top - 3960, bottom: s.bottom - 3960 })),
+      220,
+      { trailingSectionTop: 240, trailingClearLineY: 468 }
+    ),
+    null
+  );
 });

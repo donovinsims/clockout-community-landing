@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { computeStickyCtaVisibility } from '@/lib/community-config';
 import { STICKY_MOBILE_COPY } from '@/lib/landing-copy';
 import { JoinCommunityLink } from './JoinCommunityLink';
 
 export function StickyMobileCta() {
   const [isVisible, setIsVisible] = useState(false);
+  const barRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const heroEl = document.getElementById('hero-cta-sentinel');
@@ -14,6 +15,32 @@ export function StickyMobileCta() {
     if (!heroEl || !finalEl) return;
 
     let rafId: number | null = null;
+
+    const handoffFocusIfNeeded = () => {
+      const bar = barRef.current;
+      if (!bar || !bar.contains(document.activeElement)) return;
+
+      const candidateSelectors = [
+        '[data-sticky-cta-avoid="true"] a[href]',
+        '#final-cta a[href]',
+        '#hero-cta-sentinel a[href]',
+      ];
+
+      for (const selector of candidateSelectors) {
+        const links = document.querySelectorAll<HTMLAnchorElement>(selector);
+        for (const link of links) {
+          const rect = link.getBoundingClientRect();
+          if (rect.bottom > 0 && rect.top < window.innerHeight) {
+            link.focus({ preventScroll: true });
+            return;
+          }
+        }
+      }
+
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+    };
 
     const evaluate = () => {
       rafId = null;
@@ -33,6 +60,11 @@ export function StickyMobileCta() {
         viewportHeight: window.innerHeight,
         midCtaBounds,
       });
+
+      if (!nextVisible) {
+        handoffFocusIfNeeded();
+      }
+
       setIsVisible((prev) => (prev === nextVisible ? prev : nextVisible));
     };
 
@@ -44,6 +76,13 @@ export function StickyMobileCta() {
     evaluate();
     window.addEventListener('scroll', scheduleEvaluate, { passive: true });
     window.addEventListener('resize', scheduleEvaluate, { passive: true });
+    document.addEventListener('toggle', scheduleEvaluate, true);
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(scheduleEvaluate);
+      resizeObserver.observe(document.body);
+    }
 
     return () => {
       if (rafId !== null) {
@@ -51,11 +90,14 @@ export function StickyMobileCta() {
       }
       window.removeEventListener('scroll', scheduleEvaluate);
       window.removeEventListener('resize', scheduleEvaluate);
+      document.removeEventListener('toggle', scheduleEvaluate, true);
+      resizeObserver?.disconnect();
     };
   }, []);
 
   return (
     <div
+      ref={barRef}
       aria-hidden={!isVisible}
       inert={!isVisible ? true : undefined}
       data-visible={isVisible ? 'true' : 'false'}

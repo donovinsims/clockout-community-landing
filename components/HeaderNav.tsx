@@ -38,7 +38,13 @@ export function HeaderNav({ links }: HeaderNavProps) {
         );
 
       const triggerLineY = Math.min(220, window.innerHeight * 0.3);
-      const next = resolveActiveSectionId(bounds, triggerLineY);
+      const finalCtaEl = document.getElementById('final-cta');
+      const next = resolveActiveSectionId(bounds, triggerLineY, {
+        trailingSectionTop: finalCtaEl
+          ? finalCtaEl.getBoundingClientRect().top
+          : undefined,
+        trailingClearLineY: window.innerHeight * 0.52,
+      });
       setActiveId((prev) => (prev === next ? prev : next));
     };
 
@@ -51,19 +57,26 @@ export function HeaderNav({ links }: HeaderNavProps) {
     window.addEventListener('scroll', scheduleEvaluate, { passive: true });
     window.addEventListener('resize', scheduleEvaluate, { passive: true });
 
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(scheduleEvaluate);
+      resizeObserver.observe(document.body);
+    }
+
     return () => {
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
       }
       window.removeEventListener('scroll', scheduleEvaluate);
       window.removeEventListener('resize', scheduleEvaluate);
+      resizeObserver?.disconnect();
     };
   }, [links]);
 
   return (
     <nav
       aria-label="Page sections"
-      className="hidden md:flex md:items-center md:gap-7"
+      className="hidden lg:flex lg:items-center lg:justify-center lg:gap-7"
     >
       {links.map((link) => {
         const targetId = link.href.replace(/^#/, '');

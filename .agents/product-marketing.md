@@ -45,8 +45,9 @@ Voice: direct, owner-to-owner, grounded, specific, calm and process-first. Use s
 
 - Approved business facts: identity, founder, region, free model, Whop destination, philosophy, consulting separation and unpriced optional future Pro. These are owner-supplied, not independently verified customer outcomes.
 - Current source statements are not independent proof. Label hypothetical job values, time savings, durations and worked examples as illustrative; cite credible evidence for factual prevalence or performance claims.
+- Avoid unsupported member-behavior quantifiers (such as claiming what "most members" use without member data), overly absolute technical-skill promises, sweeping criticism of third-party software vendors or YouTube educators, unverified speed claims on self-assessments, and automatic moderation promises. Describe house rules accurately as posted community rules with host reporting, frame assessment priorities as practical starting points rather than guaranteed results, and include privacy reminders wherever AI prompts handle customer or call details.
 - Before publication, verify signup duration, payment-card requirement, access and cancellation flow, active member content and actual moderation capacity with Whop/owner. A pitch-free policy is not proof that no unsolicited message can ever occur.
 - Do not fabricate testimonials, membership counts, tool-cost benchmarks, revenue recovered, guarantees, urgency or scarcity. No conversion improvement has been measured in the supplied evidence.
-- Historical scores, variants and test projections are not approved facts. See [campaign audit and claims backlog](../campaigns/stateline-community-launch/landing-page.md).
+- Historical scores, variants and test projections are not approved facts; do not turn a historical review into a permanent assertion about current membership behavior. See [campaign audit and claims backlog](../campaigns/stateline-community-launch/landing-page.md).
 
 Future experiments require an approved analytics plan, baseline and success metric. Distinguish outbound click rate from actual membership conversion. No tracking or paid experimentation without approval.

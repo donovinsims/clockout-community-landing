@@ -55,11 +55,11 @@
   --duration-quick: 180ms;
   --duration-fast: 250ms;
   --duration-drawer-in: 280ms;
-  --duration-medium: 350ms;
+  --duration-medium: 260ms;
 
   --distance-micro: 4px;
   --distance-base: 8px;
-  --distance-reveal: 10px;
+  --distance-reveal: 6px;
   --scale-press: 0.97;
   --blur-subtle: 2px;
 }
@@ -122,15 +122,6 @@
 
 .text-pretty {
   text-wrap: pretty;
-}
-
-/* Hide scrollbar chrome on horizontal mobile jump strip while keeping touch/keyboard scroll */
-.no-scrollbar {
-  scrollbar-width: none;
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
 }
 
 /* Tactile CTA press & directional arrow cues (compositor-only transform + colors) */
@@ -358,7 +349,9 @@
 }
 
 .editorial-reveal[data-reveal-state='visible'],
-.editorial-group[data-reveal-state='visible'] .editorial-reveal-child {
+.editorial-reveal[data-reveal-state='pending']:focus-within,
+.editorial-group[data-reveal-state='visible'] .editorial-reveal-child,
+.editorial-group[data-reveal-state='pending']:focus-within .editorial-reveal-child {
   opacity: 1;
   transform: translateY(0);
 }
