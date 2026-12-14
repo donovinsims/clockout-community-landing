@@ -40,29 +40,34 @@ Open http://localhost:3000 (or the port reported by Next). Leave indexing disabl
 | bun run start | Existing: next start; use standalone server for standalone hosting |
 | bun run lint | Existing: eslint .; required separately because build ignores lint errors |
 | bun run clean | Existing: next clean; validity unverified, see deployment follow-up |
-| bun run --bun tsc --noEmit | Direct local compiler invocation, proposed; no typecheck script |
-| bun test lib/community-config.test.ts lib/landing-copy.test.ts | Proposed direct Bun invocation for the two node:test suites; execute to establish compatibility |
+| bun run --bun tsc --noEmit | Direct local compiler invocation; no package typecheck script |
+| bun test lib/community-config.test.ts lib/landing-copy.test.ts lib/seo.test.ts | Direct Bun invocation for all three `node:test` suites (UTM/config, copy hygiene, and SEO/indexing/schema safety) |
 
-Node alternative after installing dependencies: npm run dev/build/lint and npx --no-install tsc --noEmit; if an approved TS runner is installed, use tsx --test lib/community-config.test.ts lib/landing-copy.test.ts. tsx is not declared as a dependency; do not assume it is installed or automatically download it. No test/typecheck script or CI workflow was found in the reviewed tree. Commands above were inspected, not executed in the documentation review. Build checks TypeScript but ignores lint errors. Development and production output paths are intentionally separated in [next.config.ts](next.config.ts); retain this AI Studio compatibility behavior.
+Node alternative after installing dependencies: `npm run dev`, `npm run build`, `npm run lint`, `npx --no-install tsc --noEmit`, and `npx --yes tsx --test lib/community-config.test.ts lib/landing-copy.test.ts lib/seo.test.ts` (note: `tsx` is not declared in `package.json`, so use an approved runner in offline/CI environments). Build checks TypeScript but ignores lint errors, so run lint independently. Development and production output paths are intentionally separated in [next.config.ts](next.config.ts); retain this AI Studio compatibility behavior.
 
 ## Repository orientation
 
 | Path | Responsibility |
 |---|---|
 | [AGENTS.md](AGENTS.md) | Agent instructions, approval boundaries, task routing |
-| [.agents/](.agents/) | Product, design, marketing, deployment and 24 project-local skills |
-| [app/page.tsx](app/page.tsx) | Six-section page, skip link, header/footer, JSON-LD, client trackers |
-| [app/layout.tsx](app/layout.tsx) | Fonts, metadata, canonical and indexing gate |
+| [.agents/](.agents/) | Product, design, marketing, deployment, [SEO standards](.agents/SEO.md), and 33 project-local skills (including `claude-seo` v2.7.1) |
+| [docs/seo-agent-handoff.md](docs/seo-agent-handoff.md) | Complete SEO changelog, future-agent handoff, intentional exclusions, remaining backlog, and open owner questions |
+| [docs/seo-audit.md](docs/seo-audit.md) | Baseline-to-post-optimization SEO audit, entity grounding snapshot, and manual production launch checklist |
+| [app/page.tsx](app/page.tsx) | Six-section page, skip link, header/footer, server-rendered JSON-LD, client trackers |
+| [app/layout.tsx](app/layout.tsx) | Fonts, metadata, canonical, OpenGraph, and indexing gate (`buildSiteMetadata`) |
 | [app/globals.css](app/globals.css) | Actual design tokens, focus, reduced motion |
-| [app/robots.ts](app/robots.ts) | robots.txt indexing gate |
-| [app/opengraph-image.tsx](app/opengraph-image.tsx), [app/icon.svg](app/icon.svg) | Social card and favicon |
+| [app/robots.ts](app/robots.ts) | Environment-aware `/robots.txt` (`Disallow: /` in preview; `Allow: /` + `Sitemap` in production) |
+| [app/sitemap.ts](app/sitemap.ts) | Environment-aware `/sitemap.xml` (empty `<urlset>` in preview; canonical URL in production) |
+| [app/opengraph-image.tsx](app/opengraph-image.tsx), [app/icon.svg](app/icon.svg) | Dynamic 1200x630 social card and favicon |
 | [components/](components/) | Landing sections and shared UI |
 | [hooks/use-mobile.ts](hooks/use-mobile.ts) | Viewport hook |
 | [lib/landing-copy.ts](lib/landing-copy.ts) | Central implemented landing-page and SEO copy module |
-| [lib/community-config.ts](lib/community-config.ts) | Official destinations, identity, indexing, canonical, UTMs and sticky CTA geometry |
+| [lib/community-config.ts](lib/community-config.ts) | Official destinations, identity, indexing, canonical/sitemap URL builders, UTMs and sticky CTA geometry |
+| [lib/seo.ts](lib/seo.ts) | Centralized metadata, robots, sitemap, and Schema.org JSON-LD (`Organization`, `Person`, `WebSite`, `WebPage`) builders |
 | [lib/analytics.ts](lib/analytics.ts) | Opt-in, inactive-by-default analytics abstraction |
 | [lib/community-config.test.ts](lib/community-config.test.ts) | UTM, Whop URL, sticky geometry and analytics tests |
 | [lib/landing-copy.test.ts](lib/landing-copy.test.ts) | Copy constraints, founder voice, content structure and CTA tests |
+| [lib/seo.test.ts](lib/seo.test.ts) | SERP length/non-templated gates, preview noindex safety, production canonical/sitemap, and JSON-LD truthfulness tests |
 | [lib/utils.ts](lib/utils.ts) | Class merging helper |
 | [public/images/](public/images/) | Clockout mark and founder photo |
 | [brand/assets.md](brand/assets.md) | Asset reference |
@@ -70,7 +75,7 @@ Node alternative after installing dependencies: npm run dev/build/lint and npx -
 
 ### Component responsibilities
 
-Header and ClockoutWordmark provide identity/navigation. HeroSection and FounderCredibility establish the value proposition and authentic founder background. TopicsSection and TopicItem explain six operational use cases. OnboardingSection, ExerciseStep and OnboardingStep provide an ungated editorial bottleneck exercise and a post-join timeline. AudienceSection explains fit; FaqSection uses native details/summary; FinalCtaSection closes with the same membership CTA; Footer links to Clockout, privacy and contact.
+Header and ClockoutWordmark provide identity/navigation (with `priority` eager loading on the above-the-fold header mark). HeroSection and FounderCredibility establish the value proposition and authentic founder background (uniform mobile/tablet/desktop story parity and `fetchPriority="high"` on the founder portrait). TopicsSection and TopicItem explain six operational use cases. OnboardingSection, ExerciseStep and OnboardingStep provide an ungated editorial bottleneck exercise and a post-join timeline. AudienceSection explains fit; FaqSection uses native details/summary; FinalCtaSection closes with the same membership CTA; Footer links to Clockout, privacy and contact.
 
 SectionContainer defines the shared 1120px max width and responsive horizontal padding. JoinCommunityLink provides all five CTA placements (header, hero, onboarding, final_cta, sticky_mobile); StickyMobileCta appears only between the hero and final CTA on mobile. PageViewTracker calls the inactive analytics adapter. Keep customer-facing copy centralized in landing-copy.ts where applicable; some structural labels/footer strings remain component-local.
 
@@ -85,8 +90,8 @@ The only membership destination is WHOP_COMMUNITY_URL in community-config.ts. UT
 | NEXT_PUBLIC_CANONICAL_URL | Empty; valid HTTP(S) URL accepted when configured, otherwise unset |
 | DISABLE_HMR | Platform-provided optional flag; exact true disables dev webpack watching |
 
-See [.env.example](.env.example) and [DEPLOYMENT](.agents/DEPLOYMENT.md) for environment, analytics, hosting options, release and recovery details. No approved production domain or active analytics provider is established. The source contains no custom auth, database, paid membership or AI inference implementation. Optional Pro is planned only; consulting is separate. The temporary preview URL is supplied by the owner, not proof of current deployed revision.
+See [.env.example](.env.example), [DEPLOYMENT](.agents/DEPLOYMENT.md), and [SEO handoff](docs/seo-agent-handoff.md) for environment, analytics, hosting options, SEO launch steps, and recovery details. No approved production domain or active analytics provider is established. The source contains no custom auth, database, paid membership or AI inference implementation. Optional Pro is planned only; consulting is separate. The temporary preview URL is supplied by the owner, not proof of current deployed revision.
 
 ## Further context
 
-[Product](.agents/PRODUCT.md) · [Marketing](.agents/product-marketing.md) · [Design](.agents/DESIGN.md) · [Skill routing](.agents/skill-manifest.md).
+[Product](.agents/PRODUCT.md) · [Marketing](.agents/product-marketing.md) · [Design](.agents/DESIGN.md) · [SEO](.agents/SEO.md) · [SEO Handoff](docs/seo-agent-handoff.md) · [SEO Audit](docs/seo-audit.md) · [Deployment](.agents/DEPLOYMENT.md) · [Skill routing](.agents/skill-manifest.md).

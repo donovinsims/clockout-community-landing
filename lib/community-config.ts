@@ -27,6 +27,28 @@ export type CtaLocation =
   | 'final_cta'
   | 'sticky_mobile';
 
+export const FOUNDER_THREADS_URL = 'https://www.threads.com/@bydonovin';
+
+/**
+ * Normalizes and validates an optional canonical URL string.
+ * Returns undefined when unset or invalid so preview builds never emit a broken canonical.
+ */
+export function parseCanonicalUrl(raw?: string): string | undefined {
+  const trimmed = raw?.trim();
+  if (!trimmed) return undefined;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString().replace(/\/$/, '') === parsed.origin
+        ? `${parsed.origin}/`
+        : parsed.toString().replace(/\/+$/, '');
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Draft indexing control.
  * Remains false (noindex, nofollow) in preview until explicitly enabled
@@ -39,19 +61,21 @@ export const IS_INDEXING_ENABLED =
  * Canonical URL remains unset until the final public address
  * (preferred future address: https://clockout.us/community) is approved.
  */
-export const APPROVED_CANONICAL_URL = (() => {
-  const raw = process.env.NEXT_PUBLIC_CANONICAL_URL?.trim();
-  if (!raw) return undefined;
-  try {
-    const parsed = new URL(raw);
-    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
-      return parsed.toString();
-    }
-    return undefined;
-  } catch {
-    return undefined;
-  }
-})();
+export const APPROVED_CANONICAL_URL = parseCanonicalUrl(
+  process.env.NEXT_PUBLIC_CANONICAL_URL
+);
+
+/**
+ * Builds the sitemap URL from an approved canonical URL, preserving subpath hosting
+ * (e.g., https://clockout.us/community -> https://clockout.us/community/sitemap.xml,
+ * or https://community.clockout.us/ -> https://community.clockout.us/sitemap.xml).
+ */
+export function buildSitemapUrl(canonicalUrl?: string): string | undefined {
+  const normalized = parseCanonicalUrl(canonicalUrl);
+  if (!normalized) return undefined;
+  const base = normalized.endsWith('/') ? normalized : `${normalized}/`;
+  return new URL('sitemap.xml', base).toString();
+}
 
 const MAX_UTM_VALUE_LENGTH = 120;
 

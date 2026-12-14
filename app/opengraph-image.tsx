@@ -111,7 +111,7 @@ export default function OpenGraphImage() {
             color: '#47474E',
           }}
         >
-          <span>Roscoe, Rockford, Rockton &amp; the greater Stateline area</span>
+          <span>Roscoe, Rockford, Beloit &amp; the greater Stateline area</span>
           <span style={{ color: '#0B0B0D', fontWeight: 500 }}>clockout.us</span>
         </div>
       </div>

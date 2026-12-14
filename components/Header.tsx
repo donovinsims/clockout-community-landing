@@ -15,7 +15,7 @@ export function Header() {
           aria-label="Clockout, return to top"
           className="inline-flex min-h-[44px] items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--action-primary)]"
         >
-          <ClockoutWordmark />
+          <ClockoutWordmark priority />
         </a>
 
         <nav

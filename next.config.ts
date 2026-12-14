@@ -5,22 +5,30 @@ export default function createNextConfig(phase: string): NextConfig {
   return {
     distDir: phase === PHASE_DEVELOPMENT_SERVER ? '.next/cache/dev' : '.next',
     reactStrictMode: true,
+    poweredByHeader: false,
     eslint: {
       ignoreDuringBuilds: true,
     },
     typescript: {
       ignoreBuildErrors: false,
     },
-    // Allow access to remote image placeholder.
     images: {
-      remotePatterns: [
+      formats: ['image/avif', 'image/webp'],
+    },
+    async headers() {
+      return [
         {
-          protocol: 'https',
-          hostname: 'picsum.photos',
-          port: '',
-          pathname: '/**', // This allows any path under the hostname
+          source: '/(.*)',
+          headers: [
+            { key: 'X-Content-Type-Options', value: 'nosniff' },
+            { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+            {
+              key: 'Permissions-Policy',
+              value: 'camera=(), microphone=(), geolocation=()',
+            },
+          ],
         },
-      ],
+      ];
     },
     output: 'standalone',
     transpilePackages: ['motion'],
