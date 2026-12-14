@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { computeStickyCtaVisibility } from '@/lib/community-config';
+import { STICKY_MOBILE_COPY } from '@/lib/landing-copy';
 import { JoinCommunityLink } from './JoinCommunityLink';
 
 export function StickyMobileCta() {
@@ -57,14 +58,15 @@ export function StickyMobileCta() {
       <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-[0.8125rem] font-semibold leading-tight text-[var(--text-primary)]">
-            Free membership
+            {STICKY_MOBILE_COPY.title}
           </p>
           <p className="truncate text-[0.75rem] leading-tight text-[var(--text-tertiary)]">
-            Hosted on Whop
+            {STICKY_MOBILE_COPY.subtitle}
           </p>
         </div>
         <JoinCommunityLink
           ctaLocation="sticky_mobile"
+          label={STICKY_MOBILE_COPY.ctaLabel}
           variant="sticky"
           tabIndex={isVisible ? 0 : -1}
         />

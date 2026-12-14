@@ -1,21 +1,6 @@
-import { Check } from 'lucide-react';
+import { Check, X } from 'lucide-react';
+import { AUDIENCE_COPY } from '@/lib/landing-copy';
 import { SectionContainer } from './SectionContainer';
-
-const FIT_CRITERIA = [
-  'You own or help run an independent business in the Stateline area.',
-  "You'd rather solve one real weekly bottleneck than chase every new AI tool.",
-  'You want plain-English guidance that requires zero technical background.',
-  'You value practical peer conversation free of sales pitches.',
-] as const;
-
-const RELEVANT_INDUSTRIES = [
-  'Contractors, HVAC, plumbing & electrical',
-  'Landscaping, cleaning & exterior services',
-  'Property management & real estate',
-  'Automotive repair, trades & local shops',
-  'Independent professional practices',
-  'Owner-operated service teams',
-] as const;
 
 export function AudienceSection() {
   return (
@@ -30,25 +15,23 @@ export function AudienceSection() {
             id="audience-heading"
             className="font-display text-[1.75rem] font-medium leading-[1.13] tracking-[-0.025em] text-[var(--text-primary)] text-balance sm:text-[2.125rem] lg:text-[2.5rem]"
           >
-            Built for people who run real local businesses.
+            {AUDIENCE_COPY.heading}
           </h2>
 
           <p className="mt-4 text-[1rem] leading-[1.62] text-[var(--text-secondary)] text-pretty sm:text-[1.0625rem]">
-            Whether you&apos;re managing a crew in the field, quoting jobs
-            between appointments, or handling the office yourself, this
-            community is designed around owner-operated realities.
+            {AUDIENCE_COPY.intro}
           </p>
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-10 lg:mt-12 lg:grid-cols-12 lg:gap-12">
-          {/* Left column: sharp self-recognition + scannable industry directory */}
+          {/* Left column: positive self-recognition + velvet-rope disqualification */}
           <div className="lg:col-span-7">
             <h3 className="text-[1.125rem] font-semibold leading-snug tracking-[-0.015em] text-[var(--text-primary)]">
-              You&apos;ll fit right in if:
+              {AUDIENCE_COPY.fitHeading}
             </h3>
 
             <ul className="mt-4 space-y-3" role="list">
-              {FIT_CRITERIA.map((item) => (
+              {AUDIENCE_COPY.fitCriteria.map((item) => (
                 <li
                   key={item}
                   className="flex items-start gap-3 text-[0.9375rem] leading-[1.58] text-[var(--text-primary)] sm:text-[1rem]"
@@ -65,15 +48,39 @@ export function AudienceSection() {
               ))}
             </ul>
 
-            <div className="mt-8 border-t border-[var(--border-subtle)] pt-6">
+            <div className="mt-7 border-t border-[var(--border-subtle)] pt-6">
+              <h3 className="text-[1.0625rem] font-semibold leading-snug tracking-[-0.015em] text-[var(--text-primary)]">
+                {AUDIENCE_COPY.notFitHeading}
+              </h3>
+
+              <ul className="mt-3.5 space-y-2.5" role="list">
+                {AUDIENCE_COPY.notFitCriteria.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-3 text-[0.9375rem] leading-[1.58] text-[var(--text-secondary)] sm:text-[0.96875rem]"
+                  >
+                    <X
+                      size={16}
+                      strokeWidth={2}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                      className="mt-[0.25rem] shrink-0 text-[var(--text-tertiary)]"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="mt-7 border-t border-[var(--border-subtle)] pt-6">
               <h3 className="text-[0.9375rem] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
-                Especially relevant for
+                {AUDIENCE_COPY.industriesHeading}
               </h3>
               <ul
                 className="mt-3.5 grid grid-cols-1 gap-x-8 gap-y-2.5 sm:grid-cols-2"
                 role="list"
               >
-                {RELEVANT_INDUSTRIES.map((industry) => (
+                {AUDIENCE_COPY.industries.map((industry) => (
                   <li
                     key={industry}
                     className="flex items-baseline gap-2.5 text-[0.9375rem] leading-[1.5] text-[var(--text-secondary)]"
@@ -94,30 +101,23 @@ export function AudienceSection() {
           {/* Right column: local Stateline identity & pitch-free community norms */}
           <div className="border-t border-[var(--border-default)] pt-8 lg:col-span-5 lg:border-t-0 lg:border-l lg:border-[var(--border-subtle)] lg:pl-10 lg:pt-0">
             <h3 className="text-[1.125rem] font-semibold leading-snug tracking-[-0.015em] text-[var(--text-primary)]">
-              Learn alongside business owners nearby.
+              {AUDIENCE_COPY.localHeading}
             </h3>
 
             <p className="mt-3 text-[0.9375rem] leading-[1.62] text-[var(--text-secondary)] text-pretty sm:text-[1rem]">
-              Local businesses run on local trust, seasonal demand, and tight
-              schedules. Comparing notes with owners who understand our regional
-              market makes ideas far easier to judge and apply.
+              {AUDIENCE_COPY.localBody}
             </p>
 
             <p className="mt-4 text-[0.9375rem] font-medium leading-[1.6] text-[var(--text-primary)] text-pretty sm:text-[1rem]">
-              Open to owners across Roscoe, Rockford, Rockton, Loves Park,
-              Machesney Park, South Beloit, Winnebago County, and the greater
-              Stateline region.
+              {AUDIENCE_COPY.localTowns}
             </p>
 
             <div className="mt-7 border-t border-[var(--border-subtle)] pt-6">
               <h3 className="text-[0.9375rem] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
-                Education first, zero sales solicitations
+                {AUDIENCE_COPY.standardsHeading}
               </h3>
               <p className="mt-2 text-[0.875rem] leading-[1.6] text-[var(--text-secondary)] text-pretty">
-                Discussions stay focused on practical operations and respectful
-                peer support. Keep confidential customer records, unsolicited
-                sales pitches, and competitively sensitive financials out of
-                community threads.
+                {AUDIENCE_COPY.standardsBody}
               </p>
             </div>
           </div>

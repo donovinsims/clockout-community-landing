@@ -16,15 +16,16 @@ import {
   COMMUNITY_PUBLIC_IDENTITY,
 } from '@/lib/community-config';
 
+import { SEO_COPY } from '@/lib/landing-copy';
+
 function buildStructuredData() {
   const organizationId = `${CLOCKOUT_WEBSITE_URL}#organization`;
   const founderId = `${CLOCKOUT_WEBSITE_URL}#founder-donovin-sims`;
 
   const webPageNode: Record<string, unknown> = {
     '@type': 'WebPage',
-    name: 'AI for Rockford & Stateline Businesses | Clockout',
-    description:
-      "Learn practical ways to use AI in your business. Join Clockout's free online community for local business owners in Rockford, Roscoe, and the Stateline.",
+    name: SEO_COPY.pageTitle,
+    description: SEO_COPY.metaDescription,
     inLanguage: 'en-US',
     about: `${COMMUNITY_PUBLIC_IDENTITY} (${COMMUNITY_OFFICIAL_NAME})`,
     publisher: { '@id': organizationId },

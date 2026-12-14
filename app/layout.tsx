@@ -4,6 +4,7 @@ import {
   APPROVED_CANONICAL_URL,
   IS_INDEXING_ENABLED,
 } from '@/lib/community-config';
+import { SEO_COPY } from '@/lib/landing-copy';
 import './globals.css';
 
 const fraunces = Fraunces({
@@ -30,12 +31,10 @@ function resolveMetadataBase(): URL | undefined {
   }
 }
 
-const PAGE_TITLE = 'AI for Rockford & Stateline Businesses | Clockout';
-const META_DESCRIPTION =
-  "Learn practical ways to use AI in your business. Join Clockout's free online community for local business owners in Rockford, Roscoe, and the Stateline.";
-const OG_TITLE = 'AI for Stateline Business Owners | Clockout';
-const OG_DESCRIPTION =
-  'A free online community helping local business owners learn practical ways to use AI, improve everyday work, and identify opportunities in their businesses.';
+const PAGE_TITLE = SEO_COPY.pageTitle;
+const META_DESCRIPTION = SEO_COPY.metaDescription;
+const OG_TITLE = SEO_COPY.ogTitle;
+const OG_DESCRIPTION = SEO_COPY.ogDescription;
 
 export const viewport: Viewport = {
   width: 'device-width',

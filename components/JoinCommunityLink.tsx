@@ -12,6 +12,7 @@ import { trackCommunityJoinClick } from '@/lib/analytics';
 
 interface JoinCommunityLinkProps {
   ctaLocation: CtaLocation;
+  label?: string;
   variant?: 'primary' | 'header' | 'onDark' | 'sticky';
   fullWidthOnMobile?: boolean;
   tabIndex?: number;
@@ -33,6 +34,7 @@ function getServerWhopHref(): string {
 
 export function JoinCommunityLink({
   ctaLocation,
+  label = 'Join free',
   variant = 'primary',
   fullWidthOnMobile = false,
   tabIndex,
@@ -80,7 +82,7 @@ export function JoinCommunityLink({
       tabIndex={tabIndex}
       className={`${baseClasses} ${variantClasses[variant]} ${widthClasses} ${className}`}
     >
-      <span className="block">Join free</span>
+      <span className="block">{label}</span>
       {showArrow && (
         <ArrowRight
           size={16}

@@ -1,10 +1,11 @@
 import Image from 'next/image';
+import { FOUNDER_COPY } from '@/lib/landing-copy';
 import founderPhoto from '@/public/images/donovin-sims.jpg';
 
 export function FounderCredibility() {
   return (
     <aside
-      aria-label="Community host"
+      aria-label="Note from founder Donovin Sims"
       className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-5 sm:p-6 lg:p-7"
     >
       <div className="flex items-center gap-4 sm:items-start lg:gap-5">
@@ -20,32 +21,27 @@ export function FounderCredibility() {
         />
         <div className="min-w-0">
           <p className="text-[1rem] font-semibold leading-snug tracking-[-0.01em] text-[var(--text-primary)] lg:text-[1.0625rem]">
-            Hosted by Donovin Sims
+            {FOUNDER_COPY.greeting}
           </p>
           <p className="mt-1 text-[0.875rem] font-medium leading-snug text-[var(--text-secondary)]">
-            Founder of Clockout · Roscoe, Illinois
+            {FOUNDER_COPY.roleLine}
           </p>
           <p className="mt-2 hidden text-[0.875rem] leading-[1.55] text-[var(--text-tertiary)] sm:block lg:hidden">
-            Product &amp; operations background at Uber and digital product work
-            at Walgreens.
+            {FOUNDER_COPY.tabletSummary}
           </p>
         </div>
       </div>
 
-      <p className="mt-4 text-[0.9375rem] leading-[1.6] text-[var(--text-secondary)] text-pretty sm:hidden lg:mt-5 lg:block">
-        Before founding Clockout in Roscoe, Donovin worked in product and
-        operations at Uber and digital product at Walgreens. He started this
-        community to help nearby owners cut through AI noise and fix practical
-        operational bottlenecks.
+      <p className="mt-4 text-[0.9375rem] leading-[1.62] text-[var(--text-secondary)] text-pretty sm:hidden lg:mt-5 lg:block">
+        {FOUNDER_COPY.story}
       </p>
 
       <div className="mt-5 border-t border-[var(--border-subtle)] pt-4">
         <p className="font-display text-[0.9375rem] font-medium leading-snug tracking-[-0.01em] text-[var(--text-primary)]">
-          &ldquo;Find the bottleneck. Fix the process. Automate the rest.&rdquo;
+          &ldquo;{FOUNDER_COPY.operatingRule}&rdquo;
         </p>
         <p className="mt-2 text-[0.8125rem] leading-[1.55] text-[var(--text-tertiary)] text-pretty">
-          Open to business owners in Roscoe, Rockford, Rockton, Loves Park,
-          Machesney Park, South Beloit, and the greater Stateline area.
+          {FOUNDER_COPY.regionalNote}
         </p>
       </div>
     </aside>

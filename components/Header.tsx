@@ -1,13 +1,7 @@
+import { HEADER_COPY } from '@/lib/landing-copy';
 import { ClockoutWordmark } from './ClockoutWordmark';
 import { JoinCommunityLink } from './JoinCommunityLink';
 import { SectionContainer } from './SectionContainer';
-
-const NAV_LINKS = [
-  { label: 'Practical uses', href: '#topics' },
-  { label: 'How it works', href: '#inside' },
-  { label: "Who it's for", href: '#who-its-for' },
-  { label: 'FAQ', href: '#faq' },
-] as const;
 
 export function Header() {
   return (
@@ -28,7 +22,7 @@ export function Header() {
           aria-label="Page sections"
           className="hidden md:flex md:items-center md:gap-7"
         >
-          {NAV_LINKS.map((link) => (
+          {HEADER_COPY.navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
@@ -39,7 +33,11 @@ export function Header() {
           ))}
         </nav>
 
-        <JoinCommunityLink ctaLocation="header" variant="header" />
+        <JoinCommunityLink
+          ctaLocation="header"
+          label={HEADER_COPY.ctaLabel}
+          variant="header"
+        />
       </SectionContainer>
     </header>
   );
