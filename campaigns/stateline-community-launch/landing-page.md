@@ -8,11 +8,15 @@ variant: control
 platform: web
 word_count: 1460
 date: 2026-12-13
-status: active
-score: 65/70
+status: repository_control_preview_unverified
+subjective_editorial_score: 65/70
 ---
 
 # Direct Response Copy Audit & Variants: Clockout Local Business Owners
+
+## Evidence and status
+
+This is a historical December 13 editorial audit. The control is present in [landing-copy.ts](../../lib/landing-copy.ts) at the reviewed commit; rendered preview could not be retrieved. No permanent production URL has been approved or verified. The earlier baseline is historical; B/C and headline alternatives are proposals, not implemented or approved variants. The 39/70 and 65/70 scores are subjective editorial judgments, not measured usability, conversion or customer research. Historical language and numerical projections below are retained for context, not approved factual claims. No experiment results or verified conversion baseline are available. See [marketing claim gate](../../.agents/product-marketing.md).
 
 ## 1. Baseline Copy Audit Scorecard (Before Rewrite)
 
@@ -30,7 +34,7 @@ score: 65/70
 
 ---
 
-## 2. Upgraded Copy Scorecard (After Rewrite — Shipped Live)
+## 2. Upgraded Copy Scorecard (After Rewrite — Repository Control)
 
 | # | Dimension | Score | What Changed |
 |---|-----------|-------|--------------|
@@ -42,13 +46,13 @@ score: 65/70
 | 6 | Urgency | 8/10 | Authentic status-quo urgency ("every missed call while you're on a job is a customer calling the next listing on Google" + "Next Friday, the same pile of busywork will still be there"). |
 | 7 | Flow | 10/10 | Bucket brigades ("Here's why...", "Worse,", "Truth is,", "Not for a second."), open loops into the 2-minute bottleneck check, and Velvet Rope disqualification. |
 
-**Upgraded Total: 65/70 (93%) — Verdict: Exceptional. Live in production components.**
+**Upgraded Total: 65/70 (93%) — Historical editorial verdict: Exceptional. Present in repository copy; deployed revision unverified.**
 
 ---
 
 ## 3. Headline Variants (8 Frameworks)
 
-**QUICK PICK (Live Control)**
+**QUICK PICK (Repository Control)**
 ★ **"Fix missed calls, stalled quotes, and 9 PM paperwork with practical AI."**
 - **Best for:** Problem-Aware & Solution-Aware Stateline owners (Schwartz Levels 2-3)
 - **Why:** Combines the Master Formula (`[Action verb] + [Specific outcome]`) with the 3 deepest financial and emotional pain points of an owner-operated business in 11 plain-English words.
@@ -66,9 +70,9 @@ score: 65/70
 
 ## 4. Complete Body Copy Variants
 
-### Variant A: Control (Live on Landing Page)
+### Variant A: Control (Implemented in Repository)
 
-See `lib/landing-copy.ts` — follows the full direct-response sequence:
+See [lib/landing-copy.ts](../../lib/landing-copy.ts) — follows the full direct-response sequence:
 1. **Hook:** Outcome H1 + anti-guru pattern interrupt subheadline + `"Join the community free"` CTA + `$0 membership · Zero sales pitches · 60-second signup on Whop`.
 2. **Credibility:** First-person founder note from Donovin Sims in Roscoe (Uber operations + Walgreens digital product -> Monday-morning local reality).
 3. **Problem & Agitation:** Weekly Pain Math (`2 hrs + 3 hrs + 4 hrs = 9+ hours lost every single week`) + competitor voicemail consequence.
@@ -142,24 +146,42 @@ Inside Clockout Local Business Owners, we don't throw complicated code at that p
 1. **Test 1 (HIGH): Hero Headline — Three-Bleed Outcome (Control) vs Contrarian Anti-Software (Variant B)**
    - *Hypothesis:* Veteran Stateline owners have high vendor skepticism; challenging AI software hype directly may lift scroll depth and CTA trust on cold social traffic.
    - *Metric:* Hero `community_join_click` rate & scroll past `#hero-cta-sentinel`.
-   - *Expected Impact:* +15-35% hero click-through variance.
+   - *Unvalidated historical projection (not measured):* +15-35% hero click-through variance.
 
 2. **Test 2 (HIGH): Primary CTA Copy — `"Join the community free"` vs `"Claim your free Stateline spot"`**
    - *Hypothesis:* Regional belonging ("Stateline spot") leverages local in-group identity against pure clarity ("community free").
    - *Metric:* Overall `community_join_click` conversion rate to Whop.
-   - *Expected Impact:* +8-20% click-through lift.
+   - *Unvalidated historical projection (not measured):* +8-20% click-through lift.
 
 3. **Test 3 (HIGH): Section 2 Lead — Weekly Pain Math Bar vs Worked Estimate Walkthrough Above the Fold**
    - *Hypothesis:* Quantifying `9+ hours lost every single week` triggers rational + emotional urgency; leading immediately with the estimate walkthrough tests immediate utility.
    - *Metric:* Mid-page (`onboarding`) + `final_cta` click rate.
-   - *Expected Impact:* +10-22% mid-funnel conversion.
+   - *Unvalidated historical projection (not measured):* +10-22% mid-funnel conversion.
 
 4. **Test 4 (MEDIUM): Founder Story Placement — Right-Column Hero Dossier (Control) vs Full-Width Personal Letter Below Hero**
    - *Hypothesis:* A signed personal letter from Donovin right below the fold may deepen trust for mobile readers who skim past sidebars.
    - *Metric:* Mobile `sticky_mobile` and `final_cta` conversion rate.
-   - *Expected Impact:* +5-15% mobile conversion.
+   - *Unvalidated historical projection (not measured):* +5-15% mobile conversion.
 
 5. **Test 5 (LOW): Friction Reducer Micro-Copy — `"$0 membership · Zero sales pitches · 60-second signup on Whop"` vs `"Free for Stateline owners · No credit card · Leave anytime"`**
    - *Hypothesis:* Testing whether "Zero sales pitches" or "No credit card" removes the bigger psychological hesitation right at the click moment.
    - *Metric:* Button click-to-Whop completion rate.
-   - *Expected Impact:* +3-10% CTA click rate.
+   - *Unvalidated historical projection (not measured):* +3-10% CTA click rate.
+
+## 6. Claim review backlog (separate authorized copy change)
+
+Source comparison: [current copy](../../lib/landing-copy.ts), not rendered preview. Do not publish the historical alternatives without approval. The following are unresolved source-copy issues, not measured facts:
+
+| Claim or example | Required action |
+|---|---|
+| 2 + 3 + 4 hours / 9+ hours lost every week | Arithmetic sums to 9; mark as an illustrative scenario or obtain representative evidence for prevalence and magnitude. |
+| 60-second signup, no credit card, instant access, one-click leaving | Verify actual Whop flow across devices without unauthorized membership creation; qualify timing or remove if unsupported. |
+| 2-minute check, 10-minute tests, 15-minute fix, 20-second drafts, 30-second notes, under-60-second intake, two-click replies | Frame as example durations, reconcile the 15-minute label with two 10-minute blocks, and avoid guarantees; time actual workflows if asserting performance. |
+| $3,500 quote, 8–10 estimates, thousands recovered, three hours saved, first couple of hours regained, 12 repeated answers | Label hypothetical inputs/outcomes; no customer evidence supplied. Do not imply AI causes booked jobs or guaranteed savings. |
+| $200/month software, half of tools are wrappers, 90% of work, most wins run on free tools, #1 reason owners quit | Provide credible scoped evidence or replace with qualitative, conditional language. |
+| Every missed call goes to a competitor; proposed half of homeowners already hired another shop; software comparison every single time | Avoid universal or unsupported prevalence/performance claims. |
+| Zero pitches, removal immediately, peer examples, existing moderation and content | Verify community policies, actual enforcement capability and available content with owner; distinguish policy and aspiration from guaranteed experience. |
+| Founder narrative and new anecdotes | Owner-approved background is usable; confirm specific personal observations before new publication. |
+| Proposed no-credit-card/spot language and quantified projections | Verify checkout and avoid artificial scarcity; retain projections only as unvalidated historical hypotheses. |
+
+No customer-facing text was changed in the documentation pass. Update copy tests as needed in the separate claim review so they no longer require unsupported quantification. For approved tests, define baseline, traffic split, sample and stop criteria; distinguish CTA click-through from completed Whop membership. Current analytics adapter is inactive and does not implement scroll tracking or Whop completion measurement. Metrics requiring those capabilities are planned, not currently available. Do not activate analytics or run campaigns without approval.

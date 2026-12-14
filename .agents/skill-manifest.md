@@ -3,6 +3,30 @@
 Prepared using Method C (project-local reference loading into `.agents/skills/`).
 Google AI Studio Build mode does not automatically discover or execute third-party Agent Skills from `.agents/skills/`; every listed `SKILL.md` was explicitly retrieved from its canonical GitHub source repository and relevant playbooks were read directly as development context. None of these files are imported into or bundled with the production Next.js frontend.
 
+## Task routing (load selectively)
+
+Choose one primary skill from the first column, then supporting skills only when the work warrants it. All 24 paths below exist in the reviewed tree. Each is a repository-local development reference: explicitly open its SKILL.md, follow only relevant bundled references, and do not assume skill execution or CLI availability in your agent environment. Generic advice is subordinate to [AGENTS.md](../AGENTS.md), [PRODUCT](PRODUCT.md), [DESIGN](DESIGN.md), [marketing](product-marketing.md) and [DEPLOYMENT](DEPLOYMENT.md). Do not install new skills or load all 24 for routine tasks.
+
+| Task | Primary | Supporting, when needed |
+|---|---|---|
+| Visual hierarchy and polish | [impeccable](skills/impeccable/SKILL.md) | [better-ui](skills/better-ui/SKILL.md) |
+| Frontend implementation | [frontend-ui-engineering](skills/frontend-ui-engineering/SKILL.md) | better-ui |
+| Accessibility | [fixing-accessibility](skills/fixing-accessibility/SKILL.md) | frontend-ui-engineering |
+| Direct response copy | [direct-response-copy](skills/direct-response-copy/SKILL.md) | [copywriting](skills/copywriting/SKILL.md), [copy-editing](skills/copy-editing/SKILL.md) |
+| Copy QA | copy-editing | copywriting |
+| Conversion diagnosis | [cro-methodology](skills/cro-methodology/SKILL.md) | [conversion-optimization](skills/conversion-optimization/SKILL.md), [cro](skills/cro/SKILL.md) |
+| Offer design | [hundred-million-offers](skills/hundred-million-offers/SKILL.md) | [offers](skills/offers/SKILL.md), [pricing](skills/pricing/SKILL.md) (future Pro only if authorized) |
+| Ethical persuasion | [marketing-psychology](skills/marketing-psychology/SKILL.md) | [influence-psychology](skills/influence-psychology/SKILL.md) |
+| Community growth | [community-marketing](skills/community-marketing/SKILL.md) | [signup](skills/signup/SKILL.md) for Whop handoff, not custom forms |
+| Positioning | [product-marketing](skills/product-marketing/SKILL.md) | copywriting |
+| SEO / structured data | [seo-audit](skills/seo-audit/SKILL.md) | [schema](skills/schema/SKILL.md), [ai-seo](skills/ai-seo/SKILL.md); indexing remains off |
+| Measurement | [analytics](skills/analytics/SKILL.md) | cro-methodology; no activation without approval |
+| Ungated educational assets | [lead-magnets](skills/lead-magnets/SKILL.md) | [free-tools](skills/free-tools/SKILL.md); no gated form/runtime tool without authorization |
+
+For documentation-only work, no specialized skill is mandatory. The historical provenance below describes previous loading, not proof of current execution or measured outcomes. Preserve the upstream files as vendored references.
+
+## Historical provenance
+
 | # | Skill | Source Repository | Resolved Path | Commit | Method | SKILL.md Read | References Read | Status | Responsibility | Limitations |
 |---|-------|-------------------|---------------|--------|--------|---------------|-----------------|--------|----------------|-------------|
 | 1 | `hundred-million-offers` | `wondelai/skills` | `hundred-million-offers/SKILL.md` | `436074a` | Method C (GitHub raw) | Yes | Core framework applied | `LOADED_AS_PROJECT_CONTEXT` | Primary offer validation (Value Equation, free value stack, risk reversal) | Adapted for free community; no paid pricing or fabricated dollar values |

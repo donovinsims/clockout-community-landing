@@ -1,28 +1,50 @@
-# Product Marketing Context — Clockout Local Business Owners
+# Product marketing context
 
-## Core Identity
-- **Company**: Clockout (`https://clockout.us/`), Roscoe, Illinois
-- **Founder**: Donovin Sims (Product & operations at Uber, digital product work at Walgreens, Division I baseball at NIU)
-- **Operating Philosophy**: Find the bottleneck. Fix the process. Automate the rest.
-- **Official Whop Membership**: Clockout Local Business Owners (`https://whop.com/clockout-59ae/clockout-local-business-owners-10`)
-- **Public-Facing Identity**: AI for Stateline Business Owners
-- **Price**: Free
+Read [PRODUCT](PRODUCT.md) for mission, offer boundaries and geography. This document owns audience messaging and claims; [landing-copy.ts](../lib/landing-copy.ts) owns implemented copy, not automatically substantiated facts.
 
-## Positioning
-A free online community helping local business owners in Roscoe, Rockford, Rockton, Loves Park, Machesney Park, South Beloit, Winnebago County, and the greater Stateline region understand and practically apply AI to improve everyday business operations. Primary purpose is practical AI education and implementation; local networking is secondary.
+## Ideal member and jobs to be done
 
-## Ideal Member Profile
-Independent, owner-operated, and service-based business owners (contractors, HVAC, electricians, plumbers, landscapers, cleaning businesses, property management, real estate, automotive service, professional services). Time-constrained, skeptical of AI hype, non-technical or early in AI experimentation, concerned about wasting time or money on unnecessary tools.
+Time-constrained, independent local owners with real customers, an existing operation and little appetite for AI hype. They may be problem-aware (missed calls, open estimates, admin after hours) or solution-aware but unsure which AI tools matter. Contractors, home services, property management, real estate, automotive and professional services share recurring workflows; avoid assuming identical needs.
 
-## Transformation
-- **Before**: Knows AI might help, but unsure where to start, which tools matter, or whether it is worth the time.
-- **After**: Understands where AI fits, knows which everyday business problem to tackle first, and feels confident taking practical steps.
+| Job | Practical message |
+|---|---|
+| Respond to leads while working | Design a simple intake and follow-up process before automating |
+| Follow up on estimates | Create a repeatable reminder and draft routine |
+| Reduce administrative effort | Turn rough notes into reviewable drafts |
+| Answer repeat questions | Build accurate reusable replies |
+| Improve handoffs | Identify dropped steps, then document the process |
+| Avoid tool overload | Test the smallest suitable tool or non-AI improvement first |
 
-## Value Equation Alignment
-- **Dream Outcome**: Practical improvements to lead response, repetitive admin, customer follow-up, communication, and operations.
-- **Perceived Likelihood**: Recognizable everyday tasks, beginner-friendly framing, authentic local founder background, transparent expectations (no fake social proof).
-- **Time Delay**: Immediate on-page 3-question AI opportunity exercise gives visitors a concrete starting point before joining.
-- **Effort & Sacrifice**: Free membership, single primary CTA to existing Whop page, flexible participation, no required technical background or software purchase.
+## Positioning and conversion
 
-## Conversion Objective
-Single primary action across the page: **Join free** -> existing Whop membership destination with safe UTM forwarding.
+1. Lead with useful operational outcomes, not AI features or networking.
+2. Explain the mechanism: find bottleneck, fix process, automate remaining repetition.
+3. Establish relevance through authentic local founder credibility and recognizable examples.
+4. Offer immediate ungated value through the three-question exercise; show a clearly illustrative walkthrough.
+5. Address objections, show who fits, then consistently invite free Whop membership.
+
+Founder facts supplied by owner and existing project context: Donovin Sims founded Clockout in Roscoe; previous product and operations work at Uber, digital product work at Walgreens, and Division I baseball at NIU. Do not invent tenure, titles, client results, endorsements or local member interviews. Founder anecdotes need owner confirmation before new publication.
+
+## Objections and voice
+
+| Objection | Response direction |
+|---|---|
+| I am not technical | Plain-English examples and small starting steps |
+| I have no time | Flexible, optional participation; avoid guaranteed time commitments or results |
+| AI is expensive or overhyped | Start with existing/free tools where suitable; explain limitations |
+| Is this a sales funnel? | Free community, consulting separate, no obligation; moderation claims must match actual practice |
+| Why not YouTube? | Local operational context and practical examples rather than more generic tutorials |
+| Is business data safe? | Use anonymized workflow descriptions, never share confidential/customer data |
+| What is the catch? | Explain Whop handoff, free core and planned optional Pro without unverified checkout promises |
+
+Voice: direct, owner-to-owner, grounded, specific, calm and process-first. Use simple words, short paragraphs, recognizable situations and honest limits; avoid hype, guru language, AI buzzwords, invented pain statistics and manipulative urgency. Preserve the copy tests when authorized changes are made, but revise tests that mandate unsupported claims rather than letting tests override truth.
+
+## Claim gate
+
+- Approved business facts: identity, founder, region, free model, Whop destination, philosophy, consulting separation and unpriced optional future Pro. These are owner-supplied, not independently verified customer outcomes.
+- Current source statements are not independent proof. Label hypothetical job values, time savings, durations and worked examples as illustrative; cite credible evidence for factual prevalence or performance claims.
+- Before publication, verify signup duration, payment-card requirement, access and cancellation flow, active member content and actual moderation capacity with Whop/owner. A pitch-free policy is not proof that no unsolicited message can ever occur.
+- Do not fabricate testimonials, membership counts, tool-cost benchmarks, revenue recovered, guarantees, urgency or scarcity. No conversion improvement has been measured in the supplied evidence.
+- Historical scores, variants and test projections are not approved facts. See [campaign audit and claims backlog](../campaigns/stateline-community-launch/landing-page.md).
+
+Future experiments require an approved analytics plan, baseline and success metric. Distinguish outbound click rate from actual membership conversion. No tracking or paid experimentation without approval.
