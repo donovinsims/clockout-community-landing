@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type {NextConfig} from 'next';
 import {PHASE_DEVELOPMENT_SERVER} from 'next/constants';
 
@@ -31,6 +32,7 @@ export default function createNextConfig(phase: string): NextConfig {
       ];
     },
     output: 'standalone',
+    outputFileTracingRoot: path.resolve(__dirname),
     transpilePackages: ['motion'],
     webpack: (config, {dev}) => {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.

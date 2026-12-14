@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build && node server.js --stage-only",
-    "gcp-build": "npm run build",
+    "gcp-build": "next build && node server.js --stage-only",
     "start": "node server.js",
     "lint": "eslint .",
     "clean": "next clean"

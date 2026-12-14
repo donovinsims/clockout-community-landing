@@ -37,14 +37,14 @@ Open http://localhost:3000 (or the port reported by Next). Leave indexing disabl
 |---|---|
 | bun run dev | Existing: next dev; development output .next/cache/dev |
 | bun run build | Existing: `next build && node server.js --stage-only`; production output `.next` (standalone + staged `public/` and `.next/static/`) |
-| npm run gcp-build | Cloud Run / Google Cloud Buildpacks build hook (`npm run build`) |
-| bun run start | Existing: `node server.js`; launches standalone Next.js server on `0.0.0.0:${PORT:-3000}` |
+| bun run gcp-build | Cloud Run / Google Cloud Buildpacks build hook (`next build && node server.js --stage-only`) |
+| bun run start | Existing: `node server.js`; normalizes container `HOSTNAME` to `0.0.0.0` and launches standalone Next.js server on `0.0.0.0:${PORT:-3000}` |
 | bun run lint | Existing: eslint .; required separately because build ignores lint errors |
 | bun run clean | Existing: next clean; validity unverified, see deployment follow-up |
 | bun run --bun tsc --noEmit | Direct local compiler invocation; no package typecheck script |
-| bun test lib/community-config.test.ts lib/landing-copy.test.ts lib/seo.test.ts lib/motion-choreography.test.ts lib/bottleneck-assessment.test.ts | Direct Bun invocation for all five `node:test` suites (UTM/config, copy hygiene & budgets, SEO/indexing/schema safety, motion choreography/disclosure helpers, and rule-based bottleneck assessment) |
+| bun test lib/community-config.test.ts lib/landing-copy.test.ts lib/seo.test.ts lib/motion-choreography.test.ts lib/bottleneck-assessment.test.ts lib/standalone-launcher.test.ts | Direct Bun invocation for all six `node:test` suites (UTM/config, copy hygiene & budgets, SEO/indexing/schema safety, motion choreography/disclosure helpers, rule-based bottleneck assessment, and standalone Cloud Run launcher) |
 
-Node alternative after installing dependencies: `npm run dev`, `npm run build`, `npm run lint`, `npx --no-install tsc --noEmit`, and `npx --yes tsx --test lib/community-config.test.ts lib/landing-copy.test.ts lib/seo.test.ts lib/motion-choreography.test.ts lib/bottleneck-assessment.test.ts` (note: `tsx` is not declared in `package.json`, so use an approved runner in offline/CI environments). Build checks TypeScript but ignores lint errors, so run lint independently. Development and production output paths are intentionally separated in [next.config.ts](next.config.ts); retain this AI Studio compatibility behavior.
+Node alternative after installing dependencies: `npm run dev`, `npm run build`, `npm run lint`, `npx --no-install tsc --noEmit`, and `npx --yes tsx --test lib/community-config.test.ts lib/landing-copy.test.ts lib/seo.test.ts lib/motion-choreography.test.ts lib/bottleneck-assessment.test.ts lib/standalone-launcher.test.ts` (note: `tsx` is not declared in `package.json`, so use an approved runner in offline/CI environments). Build checks TypeScript but ignores lint errors, so run lint independently. Development and production output paths are intentionally separated in [next.config.ts](next.config.ts); retain this AI Studio compatibility behavior.
 
 ## Repository orientation
 
