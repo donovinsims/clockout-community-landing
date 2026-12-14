@@ -59,11 +59,11 @@ Before handing off code changes, run where available:
 bun install --frozen-lockfile
 bun run lint
 bun run --bun tsc --noEmit
-bun test lib/community-config.test.ts lib/landing-copy.test.ts lib/seo.test.ts
+bun test lib/community-config.test.ts lib/landing-copy.test.ts lib/seo.test.ts lib/motion-choreography.test.ts
 bun run build
 ```
 
-The test/typecheck invocations are direct commands, not package scripts. In Node/AI Studio environments, run `npx --yes tsx --test lib/community-config.test.ts lib/landing-copy.test.ts lib/seo.test.ts`, `npx tsc --noEmit`, `npm run lint`, and `npm run build`; see [README](README.md). Build ignores ESLint errors, so lint independently. Never silently install paid tools or alter the lockfile to make a check pass.
+The test/typecheck invocations are direct commands, not package scripts. In Node/AI Studio environments, run `npx --yes tsx --test lib/community-config.test.ts lib/landing-copy.test.ts lib/seo.test.ts lib/motion-choreography.test.ts`, `npx tsc --noEmit`, `npm run lint`, and `npm run build`; see [README](README.md). Build ignores ESLint errors, so lint independently. Never silently install paid tools or alter the lockfile to make a check pass.
 
 For UI changes, also inspect mobile/desktop, keyboard navigation, focus, reduced motion, CTA URL/UTMs, sticky CTA thresholds, FAQ and overflow. Do not submit real membership actions during verification. For documentation changes, validate links, source references, command accuracy and diff scope.
 

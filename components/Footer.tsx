@@ -30,19 +30,19 @@ export function Footer() {
           >
             <a
               href={CLOCKOUT_WEBSITE_URL}
-              className="inline-flex min-h-[44px] items-center rounded-sm underline decoration-[var(--border-default)] underline-offset-4 transition-colors duration-150 hover:text-[var(--text-primary)] hover:decoration-[var(--text-primary)]"
+              className="link-press-subtle inline-flex min-h-[44px] items-center rounded-sm underline decoration-[var(--border-default)] underline-offset-4 hover:text-[var(--text-primary)] hover:decoration-[var(--text-primary)]"
             >
               Clockout (clockout.us)
             </a>
             <a
               href={CLOCKOUT_PRIVACY_URL}
-              className="inline-flex min-h-[44px] items-center rounded-sm underline decoration-[var(--border-default)] underline-offset-4 transition-colors duration-150 hover:text-[var(--text-primary)] hover:decoration-[var(--text-primary)]"
+              className="link-press-subtle inline-flex min-h-[44px] items-center rounded-sm underline decoration-[var(--border-default)] underline-offset-4 hover:text-[var(--text-primary)] hover:decoration-[var(--text-primary)]"
             >
               Privacy Policy
             </a>
             <a
               href={`mailto:${CLOCKOUT_CONTACT_EMAIL}`}
-              className="inline-flex min-h-[44px] items-center rounded-sm underline decoration-[var(--border-default)] underline-offset-4 transition-colors duration-150 hover:text-[var(--text-primary)] hover:decoration-[var(--text-primary)]"
+              className="link-press-subtle inline-flex min-h-[44px] items-center rounded-sm underline decoration-[var(--border-default)] underline-offset-4 hover:text-[var(--text-primary)] hover:decoration-[var(--text-primary)]"
             >
               {CLOCKOUT_CONTACT_EMAIL}
             </a>

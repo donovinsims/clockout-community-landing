@@ -49,11 +49,8 @@ export function StickyMobileCta() {
     <div
       aria-hidden={!isVisible}
       inert={!isVisible ? true : undefined}
-      className={`fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-default)] bg-[var(--bg-primary)]/96 px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] backdrop-blur-sm transition-[transform,opacity] duration-200 ease-out md:hidden ${
-        isVisible
-          ? 'translate-y-0 opacity-100 pointer-events-auto'
-          : 'translate-y-full opacity-0 pointer-events-none'
-      }`}
+      data-visible={isVisible ? 'true' : 'false'}
+      className="sticky-cta-bar fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-default)] bg-[var(--bg-primary)]/96 px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] backdrop-blur-sm md:hidden"
     >
       <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-3">
         <div className="min-w-0">

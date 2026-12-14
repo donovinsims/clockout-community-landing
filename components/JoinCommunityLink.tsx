@@ -56,7 +56,7 @@ export function JoinCommunityLink({
   };
 
   const baseClasses =
-    'group inline-flex items-center justify-center gap-2 rounded-lg border border-transparent font-medium whitespace-nowrap shrink-0 transition-[background-color,transform,box-shadow] duration-150 ease-out active:scale-[0.985]';
+    'group cta-tactile inline-flex items-center justify-center gap-2 rounded-lg border border-transparent font-medium whitespace-nowrap shrink-0';
 
   const variantClasses: Record<
     NonNullable<JoinCommunityLinkProps['variant']>,
@@ -89,7 +89,7 @@ export function JoinCommunityLink({
           strokeWidth={2}
           absoluteStrokeWidth
           aria-hidden="true"
-          className="shrink-0 transition-transform duration-150 ease-out group-hover:translate-x-0.5 rtl:-scale-x-100"
+          className="cta-arrow-right shrink-0 rtl:-scale-x-100"
         />
       )}
     </a>

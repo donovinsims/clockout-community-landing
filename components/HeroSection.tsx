@@ -49,7 +49,7 @@ export function HeroSection() {
 
                 <a
                   href="#inside"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-sm text-[0.9375rem] font-medium whitespace-nowrap shrink-0 text-[var(--text-primary)] underline decoration-[var(--border-default)] underline-offset-4 transition-colors duration-150 hover:text-[var(--action-primary)] hover:decoration-[var(--action-primary)] sm:justify-start"
+                  className="link-press-subtle inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-sm text-[0.9375rem] font-medium whitespace-nowrap shrink-0 text-[var(--text-primary)] underline decoration-[var(--border-default)] underline-offset-4 hover:text-[var(--action-primary)] hover:decoration-[var(--action-primary)] sm:justify-start"
                 >
                   <span>{HERO_COPY.secondaryAnchorLabel}</span>
                   <ArrowDown
@@ -57,7 +57,7 @@ export function HeroSection() {
                     strokeWidth={1.75}
                     absoluteStrokeWidth
                     aria-hidden="true"
-                    className="shrink-0"
+                    className="cta-arrow-down shrink-0"
                   />
                 </a>
               </div>

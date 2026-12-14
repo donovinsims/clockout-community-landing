@@ -27,7 +27,7 @@ Source: [app/globals.css](../app/globals.css). These are current values, not unv
 | --border-default | rgba(11, 11, 13, 0.2) |
 | --image-outline | oklch(0 0 0 / 0.1) |
 
---shadow-surface is a subtle three-layer shadow; use its exact definition in CSS. The closing dark section has local light-text overrides. Do not invent token values or claim unused tokens are applied everywhere.
+--shadow-surface is a subtle three-layer shadow; use its exact definition in CSS. The closing dark section has local light-text overrides. Implemented motion tokens in [app/globals.css](../app/globals.css) define custom easing curves (`--ease-out`, `--ease-in-out`, `--ease-drawer`, `--ease-smooth-out`), durations (`--duration-stagger: 40ms` through `--duration-medium: 350ms`), `--distance-reveal: 10px`, `--scale-press: 0.97`, and `--blur-subtle: 2px`. Do not invent token values or claim unused tokens are applied everywhere.
 
 ## Type and layout
 
@@ -37,14 +37,16 @@ Source: [app/globals.css](../app/globals.css). These are current values, not unv
 
 ## Component and interaction conventions
 
-- Reuse SectionContainer and shared [JoinCommunityLink](../components/JoinCommunityLink.tsx). Membership CTA variants are primary/header/onDark/sticky, with minimum heights 52/44/52/48px respectively. Primary uses optical ps-6 pe-5; current active scale is 0.985. Tailwind hover utilities and explicit focus-visible styles supply interaction feedback; verify compiled hover behavior rather than assuming it.
-- [StickyMobileCta](../components/StickyMobileCta.tsx) uses geometry from community-config, scroll/resize scheduling, inert, aria-hidden, tabIndex and safe-area bottom padding. Show after hero sentinel leaves viewport; hide when final CTA reaches 92% of viewport height and keep hidden through footer.
-- [FaqSection](../components/FaqSection.tsx) uses native details/summary with first item initially open; CSS rotates the chevron.
+- Reuse SectionContainer and shared [JoinCommunityLink](../components/JoinCommunityLink.tsx). Membership CTA variants are primary/header/onDark/sticky, with minimum heights 52/44/52/48px respectively. Primary uses optical ps-6 pe-5; current active press scale is 0.97 (`--scale-press`). Subtle hover nudges and hairline accents are gated to `@media (hover: hover) and (pointer: fine)` to avoid sticky touch hovers, and explicit focus-visible styles supply keyboard feedback; verify compiled hover behavior rather than assuming it.
+- [Header](../components/Header.tsx) is sticky at `md+` (`scroll-padding-top: 5rem`) with desktop scroll-spy and animated hairline navigation in [HeaderNav](../components/HeaderNav.tsx).
+- [StickyMobileCta](../components/StickyMobileCta.tsx) uses geometry from community-config, scroll/resize scheduling, asymmetric CSS drawer transitions (`280ms` enter / `180ms` exit), inert, aria-hidden, tabIndex and safe-area bottom padding. Show after hero sentinel leaves viewport; hide when final CTA reaches 92% of viewport height and keep hidden through footer.
+- [FaqSection](../components/FaqSection.tsx) renders [FaqAccordion](../components/FaqAccordion.tsx) using native `<details>`/`<summary>` with the first item initially open so SSR HTML, keyboard interaction, reduced motion, and no-JavaScript browsing work natively; when JavaScript and standard motion are active, progressive enhancement adds interruptible `0fr` ↔ `1fr` grid-track transitions, subtle opacity/blur settle, and `scaleY(-1)` chevron flip.
+- [BottleneckWorksheet](../components/BottleneckWorksheet.tsx) adds zero-gate synchronized hover/click/keyboard focus (Escape to clear) pairing each diagnostic question with its illustrative walkthrough item. [EditorialReveal](../components/EditorialReveal.tsx) uses native `IntersectionObserver` to progressively reveal below-the-fold bands (SSR defaults to visible, zero hero load delay).
 - [FounderCredibility](../components/FounderCredibility.tsx) uses the authentic photo with a pure black 10% inset outline and responsive size. [ClockoutWordmark](../components/ClockoutWordmark.tsx) uses the existing SVG. See [brand assets](../brand/assets.md).
 - Lucide icons should be consistent, restrained, optically aligned and decorative where text already provides meaning. Retain semantic HTML and meaningful image alt text.
 
 ## Accessibility and design requirements
 
-Target WCAG 2.2 AA; verify keyboard order, visible focus, accessible names, contrast, zoom, reflow, touch targets, reduced motion, sticky CTA visibility and screen reader behavior. Existing global focus outline is 2px cobalt with 3px offset, smooth scrolling only without reduced-motion preference, and reduced-motion overrides. [page.tsx](../app/page.tsx) includes a skip link. These features do not constitute a completed accessibility audit.
+Target WCAG 2.2 AA; verify keyboard order, visible focus, accessible names, contrast, zoom, reflow, touch targets, reduced motion, sticky CTA visibility and screen reader behavior. Existing global focus outline is 2px cobalt with 3px offset, smooth scrolling only without reduced-motion preference, and scoped `@media (prefers-reduced-motion: reduce)` rules remove spatial travel, stagger, and blur while keeping quiet opacity/color feedback and instant native disclosure. [page.tsx](../app/page.tsx) includes a skip link. These features do not constitute a completed accessibility audit.
 
 Avoid generic AI gradients/glows, excessive pills, dashboard-style card grids, decorative icons without meaning, fake portraits, nested card clutter and new unrelated brand palettes. Selective bordered panels and editorial grids already exist; retain useful surfaces. No redesign implied by this document. Validate changes in an actual rendered page and respect [product scope](PRODUCT.md).

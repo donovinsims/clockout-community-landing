@@ -1,8 +1,11 @@
+import type { CSSProperties } from 'react';
+
 interface OnboardingStepProps {
   stepNumber: string;
   title: string;
   description: string;
   isLast?: boolean;
+  revealDelayMs?: number;
 }
 
 export function OnboardingStep({
@@ -10,9 +13,21 @@ export function OnboardingStep({
   title,
   description,
   isLast = false,
+  revealDelayMs = 0,
 }: OnboardingStepProps) {
+  const stepStyle = {
+    '--reveal-delay': `${revealDelayMs}ms`,
+  } as CSSProperties;
+
+  const connectorStyle = {
+    '--reveal-delay': `${revealDelayMs + 80}ms`,
+  } as CSSProperties;
+
   return (
-    <li className="relative flex gap-4">
+    <li
+      style={stepStyle}
+      className="editorial-reveal-child relative flex gap-4"
+    >
       <div className="flex flex-col items-center">
         <span
           aria-hidden="true"
@@ -23,7 +38,8 @@ export function OnboardingStep({
         {!isLast && (
           <span
             aria-hidden="true"
-            className="mt-2 h-full w-px bg-[var(--border-subtle)]"
+            style={connectorStyle}
+            className="timeline-connector-child mt-2 h-full w-px bg-[var(--border-subtle)]"
           />
         )}
       </div>

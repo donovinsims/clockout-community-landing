@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
 interface TopicItemProps {
@@ -6,6 +7,7 @@ interface TopicItemProps {
   title: string;
   description: string;
   icon: LucideIcon;
+  revealDelayMs?: number;
 }
 
 export function TopicItem({
@@ -14,9 +16,17 @@ export function TopicItem({
   title,
   description,
   icon: Icon,
+  revealDelayMs = 0,
 }: TopicItemProps) {
+  const revealStyle = {
+    '--reveal-delay': `${revealDelayMs}ms`,
+  } as CSSProperties;
+
   return (
-    <li className="border-t border-[var(--border-default)] pt-5">
+    <li
+      style={revealStyle}
+      className="topic-item-editorial editorial-reveal-child border-t border-[var(--border-default)] pt-5"
+    >
       <div className="flex items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-[0.8125rem] font-medium text-[var(--text-tertiary)]">
           <span className="font-semibold tabular-nums text-[var(--action-primary)]">
@@ -30,7 +40,7 @@ export function TopicItem({
           strokeWidth={1.75}
           absoluteStrokeWidth
           aria-hidden="true"
-          className="shrink-0 text-[var(--text-tertiary)]"
+          className="topic-item-icon shrink-0 text-[var(--text-tertiary)]"
         />
       </div>
 
