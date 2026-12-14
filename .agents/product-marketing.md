@@ -2,6 +2,8 @@
 
 Read [PRODUCT](PRODUCT.md) for mission, offer boundaries and geography. This document owns audience messaging and claims; [landing-copy.ts](../lib/landing-copy.ts) owns implemented copy, not automatically substantiated facts.
 
+For new business or founder claims, consult [clockouthq](https://github.com/donovinsims/clockouthq) and cross-check public messaging against [clockout-website](https://github.com/donovinsims/clockout-website) or https://clockout.us. Use current approved facts rather than historical proposals; keep the community's education-first positioning distinct from consulting. See [AGENTS.md](../AGENTS.md) for access and source precedence.
+
 ## Ideal member and jobs to be done
 
 Time-constrained, independent local owners with real customers, an existing operation and little appetite for AI hype. They may be problem-aware (missed calls, open estimates, admin after hours) or solution-aware but unsure which AI tools matter. Contractors, home services, property management, real estate, automotive and professional services share recurring workflows; avoid assuming identical needs.
