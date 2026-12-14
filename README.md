@@ -36,8 +36,9 @@ Open http://localhost:3000 (or the port reported by Next). Leave indexing disabl
 | Command | Status / purpose |
 |---|---|
 | bun run dev | Existing: next dev; development output .next/cache/dev |
-| bun run build | Existing: next build; production output .next, standalone |
-| bun run start | Existing: next start; use standalone server for standalone hosting |
+| bun run build | Existing: `next build && node server.js --stage-only`; production output `.next` (standalone + staged `public/` and `.next/static/`) |
+| npm run gcp-build | Cloud Run / Google Cloud Buildpacks build hook (`npm run build`) |
+| bun run start | Existing: `node server.js`; launches standalone Next.js server on `0.0.0.0:${PORT:-3000}` |
 | bun run lint | Existing: eslint .; required separately because build ignores lint errors |
 | bun run clean | Existing: next clean; validity unverified, see deployment follow-up |
 | bun run --bun tsc --noEmit | Direct local compiler invocation; no package typecheck script |

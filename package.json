@@ -4,8 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "build": "next build && node server.js --stage-only",
+    "gcp-build": "npm run build",
+    "start": "node server.js",
     "lint": "eslint .",
     "clean": "next clean"
   },

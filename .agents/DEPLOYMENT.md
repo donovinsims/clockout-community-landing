@@ -38,14 +38,11 @@ Whop: https://whop.com/clockout-59ae/clockout-local-business-owners-10 is the si
 
 Keep AI Studio compatibility: `next.config.ts` separates development `.next/cache/dev` and production `.next`, retains `DISABLE_HMR` handling, `output: 'standalone'`, `poweredByHeader: false`, `images: { formats: ['image/avif', 'image/webp'] }`, iframe-safe security headers (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`), and `motion` transpilation. Never add `X-Frame-Options: DENY` while hosted in AI Studio preview iframes. Build ignores lint errors, not TypeScript errors. Do not remove platform flags casually.
 
-Vercel may import the private repository with Next.js preset and existing build script; verify package manager/runtime and hosting access first. Standalone Node/container option after a successful build:
+Vercel may import the private repository with Next.js preset and existing build script; verify package manager/runtime and hosting access first. For Cloud Run Buildpacks and standalone Node/container hosting, `npm run build` (also wired to `gcp-build`) runs `next build && node server.js --stage-only` to copy `public/` and `.next/static/` into `.next/standalone/`, and `npm start` (`node server.js`) launches the standalone Next.js server bound to `HOSTNAME=0.0.0.0` and `PORT` (defaulting to `3000`):
 
 ```sh
 bun run build
-cp -r public .next/standalone/public
-mkdir -p .next/standalone/.next
-cp -r .next/static .next/standalone/.next/static
-PORT=3000 HOSTNAME=0.0.0.0 node .next/standalone/server.js
+PORT=3000 HOSTNAME=0.0.0.0 node server.js
 ```
 
 These are deployment options, not commands executed by this documentation review. The proposed subpath (`https://clockout.us/community`) is not implemented by a `basePath` setting. Before approving it, validate parent-site routing/proxy strategy, assets (`/_next/static`, `/_next/image`, `/opengraph-image`), links, metadata, robots, sitemap ownership, and redirects; coordinate separately with the parent website owner.
