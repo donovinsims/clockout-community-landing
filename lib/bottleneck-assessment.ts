@@ -81,6 +81,92 @@ export const INITIAL_ASSESSMENT_FLOW_STATE: AssessmentFlowState = {
   activeStage: 1,
 };
 
+export interface AssessmentStepperItem {
+  stage: 1 | 2 | 3;
+  stepNumber: '1' | '2' | '3';
+  label: 'Bottleneck' | 'Frequency' | 'Routine';
+  isActive: boolean;
+  isCompleted: boolean;
+  isUnlocked: boolean;
+  selectedSummary: string | null;
+  ariaLabel: string;
+}
+
+/**
+ * Derives stable, fixed-width step descriptors for the 3-step segmented progress bar.
+ * Visible labels stay concise ("Bottleneck", "Frequency", "Routine") so answering a step
+ * never expands tab widths or causes multi-line wrapping, while full selected shortLabels
+ * remain exposed to assistive technology via ariaLabel.
+ */
+export function buildAssessmentStepperItems(
+  state: AssessmentFlowState
+): readonly [
+  AssessmentStepperItem,
+  AssessmentStepperItem,
+  AssessmentStepperItem,
+] {
+  const selectedProblem =
+    ASSESSMENT_PROBLEMS.find((p) => p.id === state.problemId) ?? null;
+  const selectedFrequency =
+    ASSESSMENT_FREQUENCIES.find((f) => f.id === state.frequencyId) ?? null;
+  const selectedMaturity =
+    ASSESSMENT_MATURITIES.find((m) => m.id === state.maturityId) ?? null;
+
+  const formatAriaLabel = (
+    stepNumber: '1' | '2' | '3',
+    label: string,
+    summary: string | null
+  ): string =>
+    summary
+      ? `Step ${stepNumber}: ${label}, ${summary}`
+      : `Step ${stepNumber}: ${label}`;
+
+  return [
+    {
+      stage: 1,
+      stepNumber: '1',
+      label: 'Bottleneck',
+      isActive: state.activeStage === 1,
+      isCompleted: selectedProblem !== null,
+      isUnlocked: true,
+      selectedSummary: selectedProblem?.shortLabel ?? null,
+      ariaLabel: formatAriaLabel(
+        '1',
+        'Bottleneck',
+        selectedProblem?.shortLabel ?? null
+      ),
+    },
+    {
+      stage: 2,
+      stepNumber: '2',
+      label: 'Frequency',
+      isActive: state.activeStage === 2,
+      isCompleted: selectedFrequency !== null,
+      isUnlocked: selectedProblem !== null,
+      selectedSummary: selectedFrequency?.shortLabel ?? null,
+      ariaLabel: formatAriaLabel(
+        '2',
+        'Frequency',
+        selectedFrequency?.shortLabel ?? null
+      ),
+    },
+    {
+      stage: 3,
+      stepNumber: '3',
+      label: 'Routine',
+      isActive: state.activeStage === 3,
+      isCompleted: selectedMaturity !== null,
+      isUnlocked: selectedProblem !== null && selectedFrequency !== null,
+      selectedSummary: selectedMaturity?.shortLabel ?? null,
+      ariaLabel: formatAriaLabel(
+        '3',
+        'Routine',
+        selectedMaturity?.shortLabel ?? null
+      ),
+    },
+  ];
+}
+
 /**
  * Pure, deterministic state transition reducer for the 3-step bottleneck assessment.
  * - Choosing a DIFFERENT operational problem clears dependent frequency and maturity

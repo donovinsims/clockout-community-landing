@@ -8,6 +8,7 @@ import {
   INITIAL_ASSESSMENT_FLOW_STATE,
   TOPIC_TO_PROBLEM_MAP,
   buildAssessmentRecommendation,
+  buildAssessmentStepperItems,
   resolveTopicToProblemId,
   transitionAssessmentState,
 } from './bottleneck-assessment';
@@ -314,3 +315,87 @@ test('buildAssessmentRecommendation produces deterministic output and identical 
     }
   }
 });
+
+test('buildAssessmentStepperItems keeps visible labels compact across all selections while exposing full selected summaries in ariaLabel', () => {
+  // Zero-state: Step 1 active & unlocked, Steps 2 and 3 locked, fixed short labels
+  const initialItems = buildAssessmentStepperItems(
+    INITIAL_ASSESSMENT_FLOW_STATE
+  );
+  assert.deepEqual(
+    initialItems.map((i) => i.label),
+    ['Bottleneck', 'Frequency', 'Routine']
+  );
+  assert.deepEqual(
+    initialItems.map((i) => ({
+      isActive: i.isActive,
+      isCompleted: i.isCompleted,
+      isUnlocked: i.isUnlocked,
+    })),
+    [
+      { isActive: true, isCompleted: false, isUnlocked: true },
+      { isActive: false, isCompleted: false, isUnlocked: false },
+      { isActive: false, isCompleted: false, isUnlocked: false },
+    ]
+  );
+
+  // Answer Step 1 with the longest bottleneck label ("Re-typing repeat customer answers")
+  let state = transitionAssessmentState(INITIAL_ASSESSMENT_FLOW_STATE, {
+    type: 'select_problem',
+    problemId: 'repeat_questions',
+  });
+  const step2Items = buildAssessmentStepperItems(state);
+  assert.deepEqual(
+    step2Items.map((i) => i.label),
+    ['Bottleneck', 'Frequency', 'Routine']
+  );
+  assert.equal(step2Items[0].isCompleted, true);
+  assert.equal(step2Items[0].isActive, false);
+  assert.equal(
+    step2Items[0].ariaLabel,
+    'Step 1: Bottleneck, Re-typing repeat customer answers'
+  );
+  assert.equal(step2Items[1].isActive, true);
+  assert.equal(step2Items[1].isUnlocked, true);
+  assert.equal(step2Items[2].isUnlocked, false);
+
+  // Answer Step 2 ("several_weekly") -> Step 3 unlocked & active
+  state = transitionAssessmentState(state, {
+    type: 'select_frequency',
+    frequencyId: 'several_weekly',
+  });
+  const step3Items = buildAssessmentStepperItems(state);
+  assert.deepEqual(
+    step3Items.map((i) => i.label),
+    ['Bottleneck', 'Frequency', 'Routine']
+  );
+  assert.equal(step3Items[0].isCompleted, true);
+  assert.equal(step3Items[1].isCompleted, true);
+  assert.equal(step3Items[1].ariaLabel, 'Step 2: Frequency, Several / week');
+  assert.equal(step3Items[2].isActive, true);
+  assert.equal(step3Items[2].isUnlocked, true);
+
+  // Answer Step 3 ("ad_hoc") -> Result stage: all 3 steps completed & unlocked, none active
+  state = transitionAssessmentState(state, {
+    type: 'select_maturity',
+    maturityId: 'ad_hoc',
+  });
+  const resultItems = buildAssessmentStepperItems(state);
+  assert.deepEqual(
+    resultItems.map((i) => i.label),
+    ['Bottleneck', 'Frequency', 'Routine']
+  );
+  assert.deepEqual(
+    resultItems.map((i) => ({
+      isActive: i.isActive,
+      isCompleted: i.isCompleted,
+      isUnlocked: i.isUnlocked,
+    })),
+    [
+      { isActive: false, isCompleted: true, isUnlocked: true },
+      { isActive: false, isCompleted: true, isUnlocked: true },
+      { isActive: false, isCompleted: true, isUnlocked: true },
+    ]
+  );
+  assert.equal(resultItems[2].ariaLabel, 'Step 3: Routine, No set routine');
+});
+

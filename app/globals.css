@@ -212,6 +212,19 @@
   transition: color var(--duration-quick) var(--ease-out);
 }
 
+/* Segmented 3-step assessment progress controls */
+.assessment-step-segment {
+  transition:
+    background-color var(--duration-quick) var(--ease-out),
+    color var(--duration-quick) var(--ease-out),
+    box-shadow var(--duration-quick) var(--ease-out),
+    transform var(--duration-press) var(--ease-out);
+}
+
+.assessment-step-segment:not(:disabled):active {
+  transform: scale(0.985);
+}
+
 /* Interactive assessment choice cards (all-around hairline border + surface state, no one-sided border stripes) */
 .assessment-choice {
   transition:
@@ -399,6 +412,11 @@
     color: var(--action-primary);
   }
 
+  .assessment-step-segment:not(:disabled):not([data-active='true']):hover {
+    background-color: rgba(255, 255, 255, 0.72);
+    color: var(--text-primary);
+  }
+
   .assessment-choice:not([data-selected='true']):hover {
     border-color: rgba(11, 11, 13, 0.36);
   }
@@ -422,6 +440,7 @@
   .cta-tactile:active,
   .link-press-subtle:active,
   .nav-link-editorial:active,
+  .assessment-step-segment:not(:disabled):active,
   .assessment-choice:active {
     transform: none;
   }

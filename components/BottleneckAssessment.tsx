@@ -7,6 +7,7 @@ import {
   ASSESSMENT_MATURITIES,
   ASSESSMENT_PROBLEMS,
   buildAssessmentRecommendation,
+  buildAssessmentStepperItems,
   type AssessmentFrequencyId,
   type AssessmentMaturityId,
   type AssessmentProblemId,
@@ -152,6 +153,13 @@ export function BottleneckAssessment({
   const hasAnySelection =
     problemId !== null || frequencyId !== null || maturityId !== null;
 
+  const stepperItems = buildAssessmentStepperItems({
+    problemId,
+    frequencyId,
+    maturityId,
+    activeStage,
+  });
+
   return (
     <section
       ref={sectionRef}
@@ -201,97 +209,80 @@ export function BottleneckAssessment({
             </div>
           </noscript>
 
-          {/* Top progress & editable breadcrumb bar */}
-          <div className="flex flex-col gap-3 border-b border-[var(--border-subtle)] pb-4 sm:flex-row sm:items-center sm:justify-between">
+          {/* Compact single-row 3-step segmented bar & inline meta controls */}
+          <div className="flex flex-col gap-2 border-b border-[var(--border-subtle)] pb-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pb-3.5">
             <ol
               aria-label="Assessment progress"
-              className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[0.8125rem]"
+              className="grid w-full grid-cols-3 items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-tint)] p-1 sm:inline-flex sm:w-auto"
             >
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onGoToStage(1)}
-                  aria-current={activeStage === 1 ? 'step' : undefined}
-                  className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 font-medium whitespace-nowrap shrink-0 ${
-                    activeStage === 1
-                      ? 'bg-[var(--surface-card)] font-semibold text-[var(--action-primary)] outline outline-1 outline-[var(--border-default)]'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  <span className="tabular-nums">1.</span>
-                  <span>
-                    {selectedProblem ? selectedProblem.shortLabel : 'Bottleneck'}
-                  </span>
-                </button>
-              </li>
-              <li aria-hidden="true" className="text-[var(--text-tertiary)]">
-                /
-              </li>
-              <li>
-                <button
-                  type="button"
-                  disabled={!problemId}
-                  onClick={() => problemId && onGoToStage(2)}
-                  aria-current={activeStage === 2 ? 'step' : undefined}
-                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-2 py-1 font-medium whitespace-nowrap shrink-0 ${
-                    activeStage === 2
-                      ? 'bg-[var(--surface-card)] font-semibold text-[var(--action-primary)] outline outline-1 outline-[var(--border-default)]'
-                      : problemId
-                        ? 'cursor-pointer text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                        : 'cursor-not-allowed text-[var(--text-tertiary)] opacity-60'
-                  }`}
-                >
-                  <span className="tabular-nums">2.</span>
-                  <span>
-                    {selectedFrequency ? selectedFrequency.shortLabel : 'Frequency'}
-                  </span>
-                </button>
-              </li>
-              <li aria-hidden="true" className="text-[var(--text-tertiary)]">
-                /
-              </li>
-              <li>
-                <button
-                  type="button"
-                  disabled={!problemId || !frequencyId}
-                  onClick={() => problemId && frequencyId && onGoToStage(3)}
-                  aria-current={activeStage === 3 ? 'step' : undefined}
-                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-2 py-1 font-medium whitespace-nowrap shrink-0 ${
-                    activeStage === 3
-                      ? 'bg-[var(--surface-card)] font-semibold text-[var(--action-primary)] outline outline-1 outline-[var(--border-default)]'
-                      : problemId && frequencyId
-                        ? 'cursor-pointer text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                        : 'cursor-not-allowed text-[var(--text-tertiary)] opacity-60'
-                  }`}
-                >
-                  <span className="tabular-nums">3.</span>
-                  <span>
-                    {selectedMaturity
-                      ? selectedMaturity.shortLabel
-                      : 'Current routine'}
-                  </span>
-                </button>
-              </li>
+              {stepperItems.map((item) => (
+                <li key={item.stage} className="min-w-0">
+                  <button
+                    type="button"
+                    disabled={!item.isUnlocked}
+                    onClick={() => item.isUnlocked && onGoToStage(item.stage)}
+                    aria-current={item.isActive ? 'step' : undefined}
+                    aria-label={item.ariaLabel}
+                    data-active={item.isActive ? 'true' : 'false'}
+                    data-completed={item.isCompleted ? 'true' : 'false'}
+                    className={`assessment-step-segment inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-md px-1.5 py-1 text-[0.78125rem] leading-none whitespace-nowrap sm:min-h-[34px] sm:w-auto sm:px-3 sm:text-[0.8125rem] ${
+                      item.isActive
+                        ? 'cursor-pointer bg-[var(--surface-card)] font-semibold text-[var(--action-primary)] shadow-[0_1px_2px_rgba(11,11,13,0.06)] ring-1 ring-inset ring-[var(--border-default)]'
+                        : item.isCompleted
+                          ? 'cursor-pointer font-medium text-[var(--text-primary)]'
+                          : item.isUnlocked
+                            ? 'cursor-pointer font-medium text-[var(--text-secondary)]'
+                            : 'cursor-not-allowed font-medium text-[var(--text-tertiary)] opacity-75'
+                    }`}
+                  >
+                    {item.isCompleted ? (
+                      <Check
+                        size={13}
+                        strokeWidth={2.4}
+                        aria-hidden="true"
+                        className="shrink-0 text-[var(--action-primary)]"
+                      />
+                    ) : (
+                      <span
+                        className={`tabular-nums ${
+                          item.isActive
+                            ? 'text-[var(--action-primary)]'
+                            : 'text-[var(--text-tertiary)]'
+                        }`}
+                      >
+                        {item.stepNumber}.
+                      </span>
+                    )}
+                    <span>{item.label}</span>
+                  </button>
+                </li>
+              ))}
             </ol>
 
-            <div className="flex items-center justify-between gap-4 sm:justify-end">
-              <p className="text-[0.78125rem] font-medium whitespace-nowrap text-[var(--text-tertiary)]">
+            <div className="flex min-h-[30px] items-center justify-between gap-3 px-0.5 sm:justify-end sm:px-0">
+              <p className="text-[0.75rem] font-medium whitespace-nowrap text-[var(--text-tertiary)] sm:text-[0.78125rem]">
                 {ASSESSMENT_COPY.meta}
               </p>
               {hasAnySelection && (
-                <button
-                  type="button"
-                  onClick={onReset}
-                  className="link-press-subtle inline-flex min-h-[36px] scroll-mb-24 cursor-pointer items-center gap-1.5 rounded-md px-2 text-[0.8125rem] font-medium whitespace-nowrap shrink-0 text-[var(--text-secondary)] underline decoration-[var(--border-default)] underline-offset-4 hover:text-[var(--text-primary)] md:scroll-mb-8"
-                >
-                  <RotateCcw
-                    size={13}
-                    strokeWidth={2}
+                <>
+                  <span
                     aria-hidden="true"
-                    className="shrink-0"
+                    className="hidden h-3.5 w-px bg-[var(--border-default)] sm:inline-block"
                   />
-                  <span>{ASSESSMENT_COPY.resetLabel}</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={onReset}
+                    className="link-press-subtle inline-flex min-h-[30px] scroll-mb-24 cursor-pointer items-center gap-1.5 rounded-md px-1 text-[0.78125rem] font-medium whitespace-nowrap shrink-0 text-[var(--text-secondary)] underline decoration-[var(--border-default)] underline-offset-4 hover:text-[var(--text-primary)] sm:text-[0.8125rem] md:scroll-mb-8"
+                  >
+                    <RotateCcw
+                      size={12.5}
+                      strokeWidth={2}
+                      aria-hidden="true"
+                      className="shrink-0"
+                    />
+                    <span>{ASSESSMENT_COPY.resetLabel}</span>
+                  </button>
+                </>
               )}
             </div>
           </div>
@@ -300,7 +291,7 @@ export function BottleneckAssessment({
           <div
             ref={stageHeadingRef}
             tabIndex={-1}
-            className="mt-5 focus:outline-none sm:mt-6"
+            className="mt-4 focus:outline-none sm:mt-5"
           >
             {activeStage === 1 && (
               <fieldset key="stage-1">
