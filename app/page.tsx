@@ -8,68 +8,7 @@ import { OnboardingSection } from '@/components/OnboardingSection';
 import { PageViewTracker } from '@/components/PageViewTracker';
 import { StickyMobileCta } from '@/components/StickyMobileCta';
 import { TopicsSection } from '@/components/TopicsSection';
-import {
-  APPROVED_CANONICAL_URL,
-  CLOCKOUT_CONTACT_EMAIL,
-  CLOCKOUT_WEBSITE_URL,
-  COMMUNITY_OFFICIAL_NAME,
-  COMMUNITY_PUBLIC_IDENTITY,
-} from '@/lib/community-config';
-
-import { SEO_COPY } from '@/lib/landing-copy';
-
-function buildStructuredData() {
-  const organizationId = `${CLOCKOUT_WEBSITE_URL}#organization`;
-  const founderId = `${CLOCKOUT_WEBSITE_URL}#founder-donovin-sims`;
-
-  const webPageNode: Record<string, unknown> = {
-    '@type': 'WebPage',
-    name: SEO_COPY.pageTitle,
-    description: SEO_COPY.metaDescription,
-    inLanguage: 'en-US',
-    about: `${COMMUNITY_PUBLIC_IDENTITY} (${COMMUNITY_OFFICIAL_NAME})`,
-    publisher: { '@id': organizationId },
-  };
-
-  if (APPROVED_CANONICAL_URL) {
-    webPageNode.url = APPROVED_CANONICAL_URL;
-  }
-
-  return {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'Organization',
-        '@id': organizationId,
-        name: 'Clockout',
-        url: CLOCKOUT_WEBSITE_URL,
-        email: CLOCKOUT_CONTACT_EMAIL,
-        founder: { '@id': founderId },
-        areaServed: [
-          'Roscoe, Illinois',
-          'Rockford, Illinois',
-          'Rockton, Illinois',
-          'Loves Park, Illinois',
-          'Machesney Park, Illinois',
-          'South Beloit, Illinois',
-          'Winnebago County, Illinois',
-        ],
-      },
-      {
-        '@type': 'Person',
-        '@id': founderId,
-        name: 'Donovin Sims',
-        jobTitle: 'Founder',
-        worksFor: { '@id': organizationId },
-        homeLocation: {
-          '@type': 'Place',
-          name: 'Roscoe, Illinois',
-        },
-      },
-      webPageNode,
-    ],
-  };
-}
+import { buildStructuredData } from '@/lib/seo';
 
 export default function HomePage() {
   const jsonLd = buildStructuredData();

@@ -1,20 +1,6 @@
 import type { MetadataRoute } from 'next';
-import { IS_INDEXING_ENABLED } from '@/lib/community-config';
+import { buildRobotsConfig } from '@/lib/seo';
 
 export default function robots(): MetadataRoute.Robots {
-  if (IS_INDEXING_ENABLED) {
-    return {
-      rules: {
-        userAgent: '*',
-        allow: '/',
-      },
-    };
-  }
-
-  return {
-    rules: {
-      userAgent: '*',
-      disallow: '/',
-    },
-  };
+  return buildRobotsConfig();
 }

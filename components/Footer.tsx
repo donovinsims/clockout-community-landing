@@ -18,8 +18,9 @@ export function Footer() {
               {COMMUNITY_OFFICIAL_NAME}
             </p>
             <p className="mt-1 text-[0.875rem] leading-[1.58] text-[var(--text-secondary)]">
-              A free AI education community by Clockout in Roscoe, Illinois,
-              serving business owners across the Stateline region.
+              A free online AI education community by Clockout in Roscoe,
+              Illinois, serving local and service business owners across
+              Rockford, Beloit, and the greater Stateline region.
             </p>
           </div>
 
@@ -31,13 +32,13 @@ export function Footer() {
               href={CLOCKOUT_WEBSITE_URL}
               className="inline-flex min-h-[44px] items-center rounded-sm underline decoration-[var(--border-default)] underline-offset-4 transition-colors duration-150 hover:text-[var(--text-primary)] hover:decoration-[var(--text-primary)]"
             >
-              clockout.us
+              Clockout (clockout.us)
             </a>
             <a
               href={CLOCKOUT_PRIVACY_URL}
               className="inline-flex min-h-[44px] items-center rounded-sm underline decoration-[var(--border-default)] underline-offset-4 transition-colors duration-150 hover:text-[var(--text-primary)] hover:decoration-[var(--text-primary)]"
             >
-              Privacy
+              Privacy Policy
             </a>
             <a
               href={`mailto:${CLOCKOUT_CONTACT_EMAIL}`}

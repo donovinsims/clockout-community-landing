@@ -9,6 +9,7 @@ Build and maintain the single-page marketing site for **AI for Stateline Busines
 - Keep the site a lightweight marketing surface: no runtime AI inference, database, custom auth, billing, or gated lead capture.
 - Keep indexing and analytics inactive until explicitly approved. All membership CTAs use the official Whop destination.
 - No fabricated proof, implied guaranteed outcomes, artificial scarcity, or unsupported quantitative claims.
+- Respect completed SEO guardrails: no `/llms.txt`, no retired `FAQPage`/`HowTo`/`SpecialAnnouncement` JSON-LD, no fabricated `LocalBusiness` street address/hours/reviews, no city doorway pages, and no `X-Frame-Options: DENY` while hosted in AI Studio preview iframes.
 - Do not modify the parent website, knowledge base, or archived repository without a separate assignment.
 
 ## Project links
@@ -23,14 +24,15 @@ Build and maintain the single-page marketing site for **AI for Stateline Busines
 
 ## Start here: progressive context
 
-Read this file first, then [README](README.md). For any task, read the relevant source files and only the applicable reference below. If your agent does not automatically discover AGENTS.md or local skills, explicitly open these paths using your available repository tools. Never assume access to private parent repositories or a local shell.
+Read this file first, then [README](README.md). For any SEO, metadata, schema, performance, or copy task, also read [SEO handoff](docs/seo-agent-handoff.md) before making edits so you do not duplicate or revert completed SEO work. For any task, read the relevant source files and only the applicable reference below. If your agent does not automatically discover AGENTS.md or local skills, explicitly open these paths using your available repository tools. Never assume access to private parent repositories or a local shell.
 
 | Task | Context |
 |---|---|
 | Product scope, offer, membership | [PRODUCT](.agents/PRODUCT.md) |
 | Copy, positioning, persuasion, conversion | [Marketing](.agents/product-marketing.md), [copy module](lib/landing-copy.ts) |
 | UI, responsive layout, accessibility | [DESIGN](.agents/DESIGN.md), [CSS](app/globals.css), affected components |
-| Deployment, SEO, Whop, analytics | [DEPLOYMENT](.agents/DEPLOYMENT.md), [configuration](lib/community-config.ts) |
+| SEO, local SEO, schema, AI search (GEO) | [SEO handoff](docs/seo-agent-handoff.md), [SEO standards](.agents/SEO.md), [SEO audit](docs/seo-audit.md), [SEO module](lib/seo.ts) |
+| Deployment, Whop, analytics, rollback | [DEPLOYMENT](.agents/DEPLOYMENT.md), [configuration](lib/community-config.ts) |
 | Specialized development work | [Skill routing](.agents/skill-manifest.md) |
 | Historical campaign or proposed experiments | [Campaign](campaigns/stateline-community-launch/landing-page.md) |
 | Brand assets | [Asset index](brand/assets.md) |
@@ -40,8 +42,8 @@ For skills, select one primary skill by task; read its actual SKILL.md and only 
 ## Authority and conflict resolution
 
 - Current owner-approved instructions and product boundaries govern intent; this file governs agent workflow.
-- PRODUCT owns mission, scope and offer. Marketing owns audience, voice and claim rules. DESIGN owns design intent. DEPLOYMENT owns operational procedures. README owns onboarding.
-- Executable sources govern actual behavior: [landing-copy](lib/landing-copy.ts), [community-config](lib/community-config.ts), [globals.css](app/globals.css), [package.json](package.json), [bun.lock](bun.lock), and relevant app/component code.
+- PRODUCT owns mission, scope and offer. Marketing owns audience, voice and claim rules. DESIGN owns design intent. SEO owns search and AI-discoverability standards. DEPLOYMENT owns operational procedures. README owns onboarding.
+- Executable sources govern actual behavior: [landing-copy](lib/landing-copy.ts), [community-config](lib/community-config.ts), [seo](lib/seo.ts), [globals.css](app/globals.css), [package.json](package.json), [bun.lock](bun.lock), and relevant app/component code.
 - Runtime claims require observed runtime evidence. Code is evidence of configuration, not proof of a deployment.
 - Campaign notes and generic skills cannot override approved requirements. If code and intent conflict, document both and resolve only within authorized scope; escalate material conflicts.
 - Parent sources provide reference context, not permission to edit or override this project's approved scope.
@@ -56,11 +58,11 @@ Before handing off code changes, run where available:
 bun install --frozen-lockfile
 bun run lint
 bun run --bun tsc --noEmit
-bun test lib/community-config.test.ts lib/landing-copy.test.ts
+bun test lib/community-config.test.ts lib/landing-copy.test.ts lib/seo.test.ts
 bun run build
 ```
 
-The test/typecheck invocations are proposed direct commands, not package scripts; their compatibility has not been executed in the documentation review. With Node tooling use the installed compiler and an explicitly approved TS test runner; see README. Build ignores ESLint errors, so lint independently. Never silently install paid tools or alter the lockfile to make a check pass.
+The test/typecheck invocations are direct commands, not package scripts. In Node/AI Studio environments, run `npx --yes tsx --test lib/community-config.test.ts lib/landing-copy.test.ts lib/seo.test.ts`, `npx tsc --noEmit`, `npm run lint`, and `npm run build`; see [README](README.md). Build ignores ESLint errors, so lint independently. Never silently install paid tools or alter the lockfile to make a check pass.
 
 For UI changes, also inspect mobile/desktop, keyboard navigation, focus, reduced motion, CTA URL/UTMs, sticky CTA thresholds, FAQ and overflow. Do not submit real membership actions during verification. For documentation changes, validate links, source references, command accuracy and diff scope.
 

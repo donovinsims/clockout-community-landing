@@ -170,7 +170,9 @@ Inside Clockout Local Business Owners, we don't throw complicated code at that p
 
 ## 6. Claim review backlog (separate authorized copy change)
 
-Source comparison: [current copy](../../lib/landing-copy.ts), not rendered preview. Do not publish the historical alternatives without approval. The following are unresolved source-copy issues, not measured facts:
+> **Reconciliation note (Dec 13, 2026 SEO/E-E-A-T pass):** Many of the copy-framing items logged below against the earlier `1655a502` baseline (explicit illustrative weekly math `~2 hrs / ~3 hrs / ~4 hrs`, removal of `$3,500`, `8-10 estimates`, `thousands recovered`, `$200/month`, `half`, `90%`, `#1 reason`, and replacing rigid stopwatch/click promises like `60-second` / `20 seconds` / `one click` with approximate phrasing) have already been resolved in [lib/landing-copy.ts](../../lib/landing-copy.ts). Whop checkout flow verification and moderation policy confirmation remain open for owner sign-off (see [docs/seo-agent-handoff.md](../../docs/seo-agent-handoff.md)).
+
+Source comparison: [current copy](../../lib/landing-copy.ts), not rendered preview. Do not publish the historical alternatives without approval. The following were the original baseline source-copy issues logged for review:
 
 | Claim or example | Required action |
 |---|---|

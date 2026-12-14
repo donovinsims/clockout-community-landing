@@ -19,13 +19,13 @@ No production deploy, domain attachment, indexing, analytics, paid membership or
 
 ## Environment and routing
 
-[.env.example](../.env.example) documents the first three settings. [community-config](../lib/community-config.ts), [layout](../app/layout.tsx), [robots](../app/robots.ts) and [next.config](../next.config.ts) govern behavior.
+[.env.example](../.env.example) documents the first three settings. [community-config](../lib/community-config.ts), [seo](../lib/seo.ts), [layout](../app/layout.tsx), [robots](../app/robots.ts), [sitemap](../app/sitemap.ts) and [next.config](../next.config.ts) govern behavior. See [SEO handoff](../docs/seo-agent-handoff.md) and [SEO audit](../docs/seo-audit.md) for SEO launch steps and open owner questions.
 
 | Variable | Default / behavior |
 |---|---|
 | APP_URL | Template MY_APP_URL placeholder, documented AI Studio runtime injection; fallback metadataBase if canonical absent. Invalid/unset candidate returns undefined. |
-| NEXT_PUBLIC_ENABLE_INDEXING | false / unset => noindex,nofollow and robots Disallow: /; exact true enables index/follow and Allow: / |
-| NEXT_PUBLIC_CANONICAL_URL | Empty/unset => no explicit canonical; trimmed valid HTTP(S) URL sets canonical and metadataBase |
+| NEXT_PUBLIC_ENABLE_INDEXING | false / unset => `noindex, nofollow, nocache` metadata, robots `Disallow: /`, and empty `/sitemap.xml` `<urlset>`; exact `true` enables `index, follow` (+ large preview directives), robots `Allow: /` + `Sitemap`, and canonical entry in `/sitemap.xml` |
+| NEXT_PUBLIC_CANONICAL_URL | Empty/unset => no explicit canonical or `og:url`; trimmed valid HTTP(S) URL sets canonical, `og:url`, `metadataBase`, JSON-LD `WebPage.url`, and sitemap URL |
 | DISABLE_HMR | Optional AI Studio dev flag; true disables webpack file watching |
 
 NEXT_PUBLIC_ settings may be incorporated at build time; verify final build and HTTP responses after changes. Indexing gate is not access control. No environment secret belongs in git or a public variable. No Gemini API key is needed by inspected application code.
@@ -36,7 +36,7 @@ Whop: https://whop.com/clockout-59ae/clockout-local-business-owners-10 is the si
 
 ## Hosting and release workflow
 
-Keep AI Studio compatibility: next.config separates development .next/cache/dev and production .next, retains DISABLE_HMR handling, standalone output and motion transpilation. Build ignores lint errors, not TypeScript errors. Do not remove platform flags casually.
+Keep AI Studio compatibility: `next.config.ts` separates development `.next/cache/dev` and production `.next`, retains `DISABLE_HMR` handling, `output: 'standalone'`, `poweredByHeader: false`, `images: { formats: ['image/avif', 'image/webp'] }`, iframe-safe security headers (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`), and `motion` transpilation. Never add `X-Frame-Options: DENY` while hosted in AI Studio preview iframes. Build ignores lint errors, not TypeScript errors. Do not remove platform flags casually.
 
 Vercel may import the private repository with Next.js preset and existing build script; verify package manager/runtime and hosting access first. Standalone Node/container option after a successful build:
 
@@ -48,31 +48,29 @@ cp -r .next/static .next/standalone/.next/static
 PORT=3000 HOSTNAME=0.0.0.0 node .next/standalone/server.js
 ```
 
-These are deployment options, not commands executed by this documentation review. The proposed subpath is not implemented by a basePath setting. Before approving it, validate parent-site routing/proxy strategy, assets, links, metadata, robots and redirects; coordinate separately with the parent website owner.
+These are deployment options, not commands executed by this documentation review. The proposed subpath (`https://clockout.us/community`) is not implemented by a `basePath` setting. Before approving it, validate parent-site routing/proxy strategy, assets (`/_next/static`, `/_next/image`, `/opengraph-image`), links, metadata, robots, sitemap ownership, and redirects; coordinate separately with the parent website owner.
 
 Before release:
 1. Obtain domain, hosting and release approval; capture known-good commit, deployment ID and nonsecret config.
-2. Verify Whop free listing, actual join steps, claims and membership destination. Complete [claim review](../campaigns/stateline-community-launch/landing-page.md).
-3. Frozen install and lint, typecheck, both test files, build; check mobile/desktop, keyboard, CTA geometry, UTM behavior, metadata, OG and robots. See [README](../README.md).
+2. Verify Whop free listing, actual join steps, claims and membership destination. Complete remaining Whop/moderation checks from [claim review](../campaigns/stateline-community-launch/landing-page.md) and [SEO open loops](../docs/seo-agent-handoff.md).
+3. Frozen install and lint, typecheck, all three test files (`lib/community-config.test.ts`, `lib/landing-copy.test.ts`, `lib/seo.test.ts`), and build; check mobile/desktop, keyboard, CTA geometry, UTM behavior, metadata, OG, JSON-LD, `/robots.txt`, and `/sitemap.xml`. See [README](../README.md).
 4. Deploy preview with indexing off and analytics inactive; compare rendered page against intended commit. No real signup actions in tests without separate approval.
-5. Once approved, configure final canonical URL and verify routing, then explicitly approve indexing activation. Verify rendered headers/HTML and robots again. Analytics remains inactive unless separately approved.
+5. Once approved, configure final canonical URL and verify routing, then explicitly approve indexing activation. Verify rendered headers/HTML, JSON-LD, `/robots.txt`, and `/sitemap.xml` again. Analytics remains inactive unless separately approved.
 6. Record release commit, host, URL, verification outcomes, config changes and rollback pointer.
 
 Rollback: use host's known-good deployment/redeploy prior approved commit and restore prior configuration. Recheck canonical, indexing, Whop links and analytics. If domain or tracking state is wrong, disable indexing/tracking as authorized and notify owner. Revert changes via PR; no force-push or destructive branch operations. Host-specific rollback access remains unknown.
 
 ## Technical follow-up (deferred)
 
-Static inspection at the baseline found:
-
 | Finding | Next action and reason deferred |
 |---|---|
-| bun.lock is sole lockfile, root dependency declarations match inspected lock header; no pinned runtime/package-manager | Confirm AI Studio supported Bun/Node versions; pin only after frozen install and build pass |
-| No test/typecheck package scripts or .github/workflows directory | In executable checkout verify bun test lib/community-config.test.ts lib/landing-copy.test.ts and local tsc --noEmit, then add test and typecheck scripts; if Bun node:test behavior differs, pin a compatible runner and regenerate lock only with approval |
-| No verified CI | After scripts pass, create non-deploying PR/push CI with read-only contents permission, tested runtime versions, frozen install, lint, typecheck, both tests and build; verify Actions runs, costs and permissions before enabling |
-| clean script is next clean, unverified CLI support | Check installed Next CLI help; if unsupported replace with a narrowly scoped, cross-platform removal of generated .next output only, after confirming no dev process is active |
-| Next 15 dependency range with eslint-config-next 16; flat and legacy ESLint configs | Run frozen lint and build, confirm compatibility and configuration precedence; align only if tests show need |
-| metadata.json declares MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API; @google/genai and firebase-tools declared | No application imports of these found in inspected source. Confirm AI Studio platform requirements, scan all dynamic/tooling references, then consider removing capability/deps in a separately verified change. Do not change metadata or lockfile based solely on static non-use |
-| Other possible template dependencies: @hookform/resolvers, class-variance-authority, motion, @tailwindcss/typography, tw-animate-css; picsum.photos allowed by config | Audit direct/dynamic usage, CSS and AI Studio requirements; motion is explicitly configured for transpilation. Remove only with verified install/build/preview compatibility |
-| Copy tests assert quantified pain structure | In separate authorized copy review, ensure tests protect truthful illustrative framing rather than forcing unsupported figures |
+| `bun.lock` is sole lockfile, root dependency declarations match inspected lock header; no pinned runtime/package-manager | Confirm AI Studio supported Bun/Node versions; pin only after frozen install and build pass |
+| No test/typecheck package scripts or `.github/workflows` directory | Verify `bun test lib/community-config.test.ts lib/landing-copy.test.ts lib/seo.test.ts` and local `tsc --noEmit` in CI environment, then add `test` and `typecheck` scripts with owner approval |
+| No verified CI | After scripts pass, create non-deploying PR/push CI with read-only contents permission, tested runtime versions, frozen install, lint, typecheck, all three test files and build; verify Actions runs, costs and permissions before enabling |
+| `clean` script is `next clean`, unverified CLI support | Check installed Next CLI help; if unsupported replace with a narrowly scoped, cross-platform removal of generated `.next` output only, after confirming no dev process is active |
+| Next 15 dependency range with `eslint-config-next` 16; flat and legacy ESLint configs | Verified `npm run lint` (`eslint .`) passes in Node/AI Studio; align configs only if frozen Bun/CI runs show conflict |
+| `metadata.json` declares `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API`; `@google/genai` and `firebase-tools` declared | No application imports of these found in inspected source. Confirm AI Studio platform requirements before removing capability/deps in a separately verified change |
+| Other unused template dependencies (`@hookform/resolvers`, `class-variance-authority`, `motion`, `@tailwindcss/typography`, `tw-animate-css`) | Unused `picsum.photos` remote pattern was already removed from `next.config.ts`. Audit remaining template deps once deployed independently outside AI Studio |
+| Copy claim framing vs. Whop flow verification | Illustrative weekly math and approximate phrasing were already updated in `lib/landing-copy.ts` during the Dec 13 SEO/E-E-A-T pass; Whop checkout steps and moderation enforcement still require owner verification before launch |
 
-Documentation review used GitHub source inspection, not a runnable checkout; no lint/typecheck/test/build or rendered preview was executed. Keep these findings open until verified rather than treating them as failures or completed fixes.
+Keep deferred findings open until verified in the target production/CI environment rather than assuming local AI Studio checks cover external hosts.
