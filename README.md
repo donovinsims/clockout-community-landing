@@ -6,10 +6,14 @@ Official single-page marketing site for **Clockout Local Business Owners**, a fr
 |---|---|
 | Temporary AI Studio preview (owner-supplied) | https://clockout-community.ai.studio |
 | Parent business | https://clockout.us |
+| Parent business knowledge base (read-only reference) | https://github.com/donovinsims/clockouthq |
+| Parent business website repository (read-only reference) | https://github.com/donovinsims/clockout-website |
 | Free membership | https://whop.com/clockout-59ae/clockout-local-business-owners-10 |
 | Proposed permanent URL (not approved) | https://clockout.us/community |
 
 **AI agents:** Start with [AGENTS.md](AGENTS.md), then load only task-relevant documents and skills. See [deployment status](.agents/DEPLOYMENT.md) before making claims about the live preview.
+
+For business accuracy, consult the parent knowledge base when local documentation is insufficient. For brand or website consistency, inspect the parent website repository and public site where available. Follow the [agent authority and conflict rules](AGENTS.md#authority-and-conflict-resolution); neither parent repository is a runtime dependency.
 
 ## Stack and setup
 

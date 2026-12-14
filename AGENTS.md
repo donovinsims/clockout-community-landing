@@ -44,7 +44,8 @@ For skills, select one primary skill by task; read its actual SKILL.md and only 
 - Executable sources govern actual behavior: [landing-copy](lib/landing-copy.ts), [community-config](lib/community-config.ts), [globals.css](app/globals.css), [package.json](package.json), [bun.lock](bun.lock), and relevant app/component code.
 - Runtime claims require observed runtime evidence. Code is evidence of configuration, not proof of a deployment.
 - Campaign notes and generic skills cannot override approved requirements. If code and intent conflict, document both and resolve only within authorized scope; escalate material conflicts.
-- Parent sources provide reference context, not permission to edit or override this project's approved scope.
+- Parent sources are read-only references. Consult [clockouthq](https://github.com/donovinsims/clockouthq) when business facts, services, offers, positioning, policies or founder context need verification. Consult [clockout-website](https://github.com/donovinsims/clockout-website) for brand, design tokens, typography, components, website copy and cross-site consistency; compare with https://clockout.us for public-facing behavior where accessible.
+- Start with each parent repository's own onboarding instructions and current approved sources. Load only relevant files; record source paths and revisions for consequential decisions. If access is unavailable or sources conflict, disclose the gap rather than guessing. Do not import parent consulting offers, technical architecture or design changes automatically into the community project. Never modify either parent repository without separate authorization.
 
 ## Development and verification
 

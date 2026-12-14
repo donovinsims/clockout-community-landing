@@ -6,6 +6,10 @@ Clockout, founded by Donovin Sims in Roscoe, Illinois, helps businesses improve 
 
 **Clockout Local Business Owners** is the official free membership name; **AI for Stateline Business Owners** is the public-facing identity. Its mission is to make practical AI tools, automation and workflows understandable and useful to local owners who have limited time and technical knowledge. Networking is a secondary benefit, not the product.
 
+## Parent business reference
+
+Use [Clockout's business knowledge base](https://github.com/donovinsims/clockouthq) to verify business facts, service definitions, policies and approved positioning when additional context is needed. Cross-check public descriptions against [clockout.us](https://clockout.us) or its [website source](https://github.com/donovinsims/clockout-website). Follow [AGENTS.md](../AGENTS.md) for read-only access and conflict resolution. Parent consulting offers do not automatically become community benefits or requirements.
+
 ## Audience and transformation
 
 Independent, owner-operated and service-based businesses: contractors, trades and home services, property managers and real estate professionals, automotive, professional and other local services. Focus on Roscoe, Rockford, Rockton, Loves Park, Machesney Park, South Beloit, Beloit, Winnebago County and the greater Stateline region. Do not impose an unsupported geographic eligibility restriction.

@@ -4,6 +4,8 @@
 
 Calm editorial design, clear hierarchy, local credibility and a single conversion path. The current implementation uses Clockout-inspired paper/stone surfaces, deep ink, cobalt actions and authentic founder imagery. Parent-site parity is a design intention; it was not independently checked in this review.
 
+For brand-alignment work, consult the [parent website repository](https://github.com/donovinsims/clockout-website) for actual tokens, typography, logos and component conventions, and compare with the public [Clockout website](https://clockout.us) where accessible. Check relevant brand guidance in the [parent business knowledge base](https://github.com/donovinsims/clockouthq) when needed. Record the source revision and any intentional differences; do not blindly copy parent components or change this site's design without authorization. Local executable CSS remains authoritative for current community implementation.
+
 ## Implemented tokens
 
 Source: [app/globals.css](../app/globals.css). These are current values, not unverified contrast measurements.
