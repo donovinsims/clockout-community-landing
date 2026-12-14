@@ -80,12 +80,12 @@ Core positioning and architectural boundaries:
 
 ```text
 clockout-community-landing/
-├── .agents/                    # Product spec, design system, marketing brief & 23 agent skills
+├── .agents/                    # Product spec, design system, marketing brief & 24 agent skills
 │   ├── DESIGN.md               # Clockout aesthetic direction, color tokens & typography rules
 │   ├── PRODUCT.md              # Offer boundaries, positioning & conversion requirements
 │   ├── product-marketing.md    # Stateline audience & messaging context
 │   ├── skill-manifest.md       # Index of curated project-local skills
-│   └── skills/                 # 23 specialized design, CRO, accessibility & copy skills
+│   └── skills/                 # 24 specialized design, CRO, accessibility & copy skills
 ├── app/
 │   ├── globals.css             # Tailwind v4 import, Clockout tokens, focus & reduced-motion rules
 │   ├── icon.svg                # Clockout isometric cube favicon
